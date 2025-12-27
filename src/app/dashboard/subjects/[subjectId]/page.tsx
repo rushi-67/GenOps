@@ -3,73 +3,7 @@ import QuestCard from "@/components/quest-card";
 import { ArrowLeft, Calculator, Microscope, Landmark, PenTool, Code, Palette, Book, BrainCircuit, FlaskConical, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
-
-const allQuests = [
-    {
-        id: 'algebra-101',
-        title: 'The Forests of Algebra',
-        description: 'Master the basics of algebraic expressions and equations.',
-        category: 'Mathematics',
-        icon: <Calculator className="h-8 w-8" />,
-        progress: 75,
-        status: 'in-progress' as 'in-progress',
-    },
-    {
-        id: 'calculus-caverns',
-        title: 'Calculus Caverns',
-        description: 'Explore the depths of derivatives and integrals.',
-        category: 'Mathematics',
-        icon: <Calculator className="h-8 w-8" />,
-        progress: 30,
-        status: 'in-progress' as 'in-progress',
-    },
-    {
-        id: 'biology-basics',
-        title: 'The Cell Saga',
-        description: 'Dive deep into the microscopic world of cells and their functions.',
-        category: 'Science',
-        icon: <Microscope className="h-8 w-8" />,
-        progress: 0,
-        status: 'new' as 'new',
-    },
-    {
-        id: 'ancient-civilizations',
-        title: 'Echoes of Antiquity',
-        description: 'Explore the rise and fall of ancient empires and their legacies.',
-        category: 'History',
-        icon: <Landmark className="h-8 w-8" />,
-        progress: 20,
-        status: 'in-progress' as 'in-progress',
-    },
-    {
-        id: 'shakespeare-sonnets',
-        title: 'Sonnets of the Bard',
-        description: 'Analyze the structure and themes of Shakespeare\'s sonnets.',
-        category: 'Literature',
-        icon: <PenTool className="h-8 w-8" />,
-        progress: 100,
-        status: 'completed' as 'completed',
-    },
-    {
-        id: 'python-pioneers',
-        title: 'Python Pioneers',
-        description: 'Learn the fundamentals of programming with Python.',
-        category: 'Computer Science',
-        icon: <Code className="h-8 w-8" />,
-        progress: 45,
-        status: 'in-progress' as 'in-progress',
-    },
-    {
-        id: 'impressionist-painters',
-        title: 'Impressionist Visionaries',
-        description: 'Discover the revolutionary techniques of Impressionist painters.',
-        category: 'Art',
-        icon: <Palette className="h-8 w-8" />,
-        progress: 0,
-        status: 'new' as 'new',
-    },
-];
+import { allQuests } from "@/lib/quests-data";
 
 const subjectDetails: { [key: string]: { name: string; icon: React.ReactNode, description: string } } = {
     'mathematics': { name: 'Mathematics', icon: <Calculator className="h-10 w-10" />, description: 'Sharpen your mind with numbers, patterns, and logic.' },
