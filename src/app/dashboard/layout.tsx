@@ -17,20 +17,59 @@ import Logo from '@/components/logo';
 import { UserNav } from '@/components/user-nav';
 import { useUser } from '@/firebase';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { allQuests } from '@/lib/quests-data';
+import SearchResults from '@/components/search-results';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
   const pathname = usePathname();
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState<typeof allQuests>([]);
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const searchContainerRef = useRef<HTMLDivElement>(null);
+
 
   useEffect(() => {
     if (!isUserLoading && !user) {
       router.push('/login');
     }
   }, [user, isUserLoading, router]);
+
+  useEffect(() => {
+    if (searchQuery.length > 1) {
+      const results = allQuests.filter(quest =>
+        quest.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        quest.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        quest.description.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+      setSearchResults(results);
+    } else {
+      setSearchResults([]);
+    }
+  }, [searchQuery]);
+  
+  useEffect(() => {
+    // Hide search results when route changes
+    setSearchQuery('');
+    setSearchResults([]);
+    setIsSearchFocused(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (searchContainerRef.current && !searchContainerRef.current.contains(event.target as Node)) {
+        setIsSearchFocused(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [searchContainerRef]);
 
   if (isUserLoading || !user) {
     return (
@@ -83,12 +122,22 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </SidebarContent>
         </Sidebar>
         <SidebarInset>
-          <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b bg-background/80 px-6 backdrop-blur-sm">
+          <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b bg-background/80 px-6 backdrop-blur-sm">
             <SidebarTrigger />
             <div className="flex flex-1 items-center gap-4 justify-end">
-              <div className="relative w-full max-w-md flex-1 md:w-auto md:flex-none">
+              <div ref={searchContainerRef} className="relative w-full max-w-md flex-1 md:w-auto md:flex-none">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input type="search" placeholder="Search courses, topics..." className="w-full pl-8 md:w-64 lg:w-96" />
+                <Input 
+                  type="search" 
+                  placeholder="Search courses, topics..." 
+                  className="w-full pl-8 md:w-64 lg:w-96"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onFocus={() => setIsSearchFocused(true)}
+                />
+                {isSearchFocused && searchQuery && (
+                  <SearchResults results={searchResults} query={searchQuery} />
+                )}
               </div>
               <Button variant="ghost" size="icon" className="rounded-full relative">
                 <Bell />
