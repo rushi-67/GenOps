@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -65,9 +66,9 @@ const calibrationQuestions = [
 
 const formSchema = z.object({
   learningGoal: z.string({ required_error: "Please select a learning goal." }),
-  q1: z.string().optional(),
-  q2: z.string().optional(),
-  q3: z.string().optional(),
+  q1: z.string({ required_error: "Please select an answer." }),
+  q2: z.string({ required_error: "Please select an answer." }),
+  q3: z.string({ required_error: "Please select an answer." }),
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -78,23 +79,23 @@ export default function AssessmentForm() {
   const router = useRouter();
   const { toast } = useToast();
 
-  const { control, handleSubmit, trigger, getValues, formState: { errors } } = useForm<FormData>({
+  const { control, handleSubmit, trigger, getValues, formState: { errors, isValid: isFormValid } } = useForm<FormData>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      learningGoal: "",
-    },
+    mode: "onChange", 
   });
 
   const totalSteps = 1 + calibrationQuestions.length;
 
   const handleNext = async () => {
-    let isValid = true;
+    let fieldToValidate: keyof FormData | (keyof FormData)[] = [];
     if (step === 0) {
-      isValid = await trigger("learningGoal");
+      fieldToValidate.push("learningGoal");
     } else if (step > 0 && step <= calibrationQuestions.length) {
-      isValid = await trigger(`q${step}` as keyof FormData);
+      fieldToValidate.push(`q${step}` as keyof FormData);
     }
     
+    const isValid = await trigger(fieldToValidate);
+
     if (isValid) {
       setStep((prev) => prev + 1);
     }
@@ -107,7 +108,7 @@ export default function AssessmentForm() {
   const onSubmit = async (data: FormData) => {
     setIsLoading(true);
     try {
-      const userResponses = JSON.stringify(data);
+      const userResponses = JSON.stringify({q1: data.q1, q2: data.q2, q3: data.q3});
       const userInterests = data.learningGoal;
       
       // In a real app, you would associate the result with the user
@@ -130,6 +131,15 @@ export default function AssessmentForm() {
       setIsLoading(false);
     }
   };
+  
+  const currentStepIsValid = () => {
+    if (step === 0) return !!getValues("learningGoal");
+    if (step > 0 && step <= calibrationQuestions.length) {
+        const fieldName = `q${step}` as keyof FormData;
+        return !!getValues(fieldName) && !errors[fieldName];
+    }
+    return false;
+  }
 
   return (
     <Card className="w-full shadow-2xl">
@@ -229,9 +239,9 @@ export default function AssessmentForm() {
                         ))}
                     </div>
                     {step < totalSteps - 1 ? (
-                    <Button type="button" onClick={handleNext}>Next →</Button>
+                    <Button type="button" onClick={handleNext} disabled={!currentStepIsValid()}>Next →</Button>
                     ) : (
-                    <Button type="submit">Forge My Path!</Button>
+                    <Button type="submit" disabled={!currentStepIsValid()}>Forge My Path!</Button>
                     )}
                 </div>
             </div>
