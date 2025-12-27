@@ -65,8 +65,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton asChild>
-                  <Link href="#"><BarChart /> Analytics</Link>
+                <SidebarMenuButton asChild isActive={pathname === '/dashboard/analytics'}>
+                  <Link href="/dashboard/analytics"><BarChart /> Analytics</Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
