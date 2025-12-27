@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
-import { Loader2, Briefcase, GraduationCap, User, Target, ArrowLeft } from "lucide-react";
+import { Loader2, Briefcase, GraduationCap, User, Target, ArrowLeft, Calculator, FlaskConical, Globe, Book, Languages, Palette, Computer, BriefcaseBusiness } from "lucide-react";
 import { generatePersonalizedQuestsAction } from "@/app/assessment/actions";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
@@ -43,6 +43,17 @@ const learningGoals = [
   },
 ];
 
+const subjectInterestsList = [
+    { id: "mathematics", label: "Mathematics", icon: <Calculator className="h-8 w-8" /> },
+    { id: "science", label: "Science", icon: <FlaskConical className="h-8 w-8" /> },
+    { id: "history", label: "History", icon: <Globe className="h-8 w-8" /> },
+    { id: "literature", label: "Literature", icon: <Book className="h-8 w-8" /> },
+    { id: "languages", label: "Languages", icon: <Languages className="h-8 w-8" /> },
+    { id: "arts-design", label: "Arts & Design", icon: <Palette className="h-8 w-8" /> },
+    { id: "technology", label: "Technology", icon: <Computer className="h-8 w-8" /> },
+    { id: "business", label: "Business", icon: <BriefcaseBusiness className="h-8 w-8" /> },
+];
+
 const calibrationQuestions = [
   {
     id: "q1",
@@ -66,6 +77,7 @@ const calibrationQuestions = [
 
 const formSchema = z.object({
   learningGoal: z.string({ required_error: "Please select a learning goal." }),
+  subjectInterests: z.array(z.string()).min(1, { message: "Please select at least one subject." }),
   q1: z.string({ required_error: "Please select an answer." }),
   q2: z.string({ required_error: "Please select an answer." }),
   q3: z.string({ required_error: "Please select an answer." }),
@@ -79,19 +91,25 @@ export default function AssessmentForm() {
   const router = useRouter();
   const { toast } = useToast();
 
-  const { control, handleSubmit, trigger, getValues, formState: { errors } } = useForm<FormData>({
+  const { control, handleSubmit, trigger, getValues, setValue, watch, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(formSchema),
-    mode: "onChange", 
+    mode: "onChange",
+    defaultValues: {
+        subjectInterests: [],
+    }
   });
 
-  const totalSteps = 1 + calibrationQuestions.length;
+  const totalSteps = 2 + calibrationQuestions.length;
+  const selectedInterests = watch("subjectInterests");
 
   const handleNext = async () => {
-    let fieldToValidate: keyof FormData | (keyof FormData)[] = [];
+    let fieldToValidate: (keyof FormData)[] = [];
     if (step === 0) {
       fieldToValidate.push("learningGoal");
-    } else if (step > 0 && step <= calibrationQuestions.length) {
-      fieldToValidate.push(`q${step}` as keyof FormData);
+    } else if (step === 1) {
+      fieldToValidate.push("subjectInterests");
+    } else if (step > 1 && step <= 1 + calibrationQuestions.length) {
+      fieldToValidate.push(`q${step - 1}` as keyof FormData);
     }
     
     const isValid = await trigger(fieldToValidate);
@@ -113,7 +131,7 @@ export default function AssessmentForm() {
     setIsLoading(true);
     try {
       const userResponses = JSON.stringify({q1: data.q1, q2: data.q2, q3: data.q3});
-      const userInterests = data.learningGoal;
+      const userInterests = `${data.learningGoal}, ${data.subjectInterests.join(', ')}`;
       
       await generatePersonalizedQuestsAction({ userResponses, userInterests });
       
@@ -137,11 +155,20 @@ export default function AssessmentForm() {
   
   const currentStepIsValid = () => {
     if (step === 0) return !!getValues("learningGoal");
-    if (step > 0 && step <= calibrationQuestions.length) {
-        const fieldName = `q${step}` as keyof FormData;
+    if (step === 1) return getValues("subjectInterests").length > 0;
+    if (step > 1 && step <= 1 + calibrationQuestions.length) {
+        const fieldName = `q${step-1}` as keyof FormData;
         return !!getValues(fieldName) && !errors[fieldName];
     }
     return false;
+  }
+
+  const handleInterestToggle = (interestId: string) => {
+    const currentInterests = getValues("subjectInterests") || [];
+    const newInterests = currentInterests.includes(interestId)
+        ? currentInterests.filter(id => id !== interestId)
+        : [...currentInterests, interestId];
+    setValue("subjectInterests", newInterests, { shouldValidate: true });
   }
 
   const renderContent = () => {
@@ -189,23 +216,53 @@ export default function AssessmentForm() {
         </>
       );
     }
+
+    if (step === 1) {
+        return (
+          <>
+            <div className="text-center mb-8">
+              <h2 className="text-4xl font-bold mb-2">Which subjects interest you?</h2>
+              <p className="text-muted-foreground">Select the areas you'd like to focus on</p>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {subjectInterestsList.map((item) => (
+                    <Card 
+                        key={item.id}
+                        onClick={() => handleInterestToggle(item.id)}
+                        className={cn(
+                            "cursor-pointer hover:border-primary transition-all p-4 flex flex-col items-center justify-center gap-2 text-center",
+                            selectedInterests?.includes(item.id) && "border-primary ring-2 ring-primary"
+                        )}
+                    >
+                        <div className={cn("p-3 rounded-full text-primary", selectedInterests?.includes(item.id) ? 'bg-primary text-primary-foreground' : 'bg-primary/10')}>
+                            {item.icon}
+                        </div>
+                        <p className="font-semibold text-sm">{item.label}</p>
+                    </Card>
+                ))}
+            </div>
+          </>
+        );
+      }
     
-    if (step > 0 && step <= calibrationQuestions.length) {
+    const questionIndex = step - 2;
+    if (questionIndex >= 0 && questionIndex < calibrationQuestions.length) {
+        const question = calibrationQuestions[questionIndex];
       return (
         <div className="text-center max-w-md mx-auto">
-          <h2 className="text-3xl font-bold mb-2">Calibration Question {step}</h2>
+          <h2 className="text-3xl font-bold mb-2">Calibration Question {questionIndex + 1}</h2>
           <p className="text-muted-foreground mb-8">A few quick questions to gauge your current knowledge.</p>
           <div className="space-y-4">
-            <p className="text-lg">{calibrationQuestions[step-1].text}</p>
+            <p className="text-lg">{question.text}</p>
             <Controller
-              name={`q${step}` as keyof FormData}
+              name={`q${questionIndex + 1}` as keyof FormData}
               control={control}
               render={({ field }) => (
                 <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="space-y-2 text-left">
-                  {calibrationQuestions[step - 1].options.map((option, index) => (
+                  {question.options.map((option, index) => (
                     <div key={index}>
-                      <RadioGroupItem value={option} id={`${calibrationQuestions[step-1].id}-opt${index}`} className="sr-only" />
-                      <Label htmlFor={`${calibrationQuestions[step-1].id}-opt${index}`} className="flex items-center space-x-2 p-3 bg-card border rounded-md has-[:checked]:bg-primary/10 has-[:checked]:border-primary cursor-pointer">
+                      <RadioGroupItem value={option} id={`${question.id}-opt${index}`} className="sr-only" />
+                      <Label htmlFor={`${question.id}-opt${index}`} className="flex items-center space-x-2 p-3 bg-card border rounded-md has-[:checked]:bg-primary/10 has-[:checked]:border-primary cursor-pointer">
                         <span>{option}</span>
                       </Label>
                     </div>
@@ -218,7 +275,7 @@ export default function AssessmentForm() {
       );
     }
 
-    if (step > calibrationQuestions.length) {
+    if (step === totalSteps) {
       return (
         <div className="text-center">
             <h2 className="text-3xl font-bold mb-2">Ready to Start?</h2>
@@ -249,11 +306,11 @@ export default function AssessmentForm() {
             </div>
             <div className="flex items-center gap-4">
               <div className="flex gap-2">
-                {Array.from({ length: totalSteps + 1 }).map((_, i) => (
+                {Array.from({ length: totalSteps }).map((_, i) => (
                   <div key={i} className={cn("h-2 w-2 rounded-full", i === step ? "bg-primary" : "bg-muted")} />
                 ))}
               </div>
-              {step < totalSteps ? (
+              {step < totalSteps -1 ? (
                 <Button type="button" onClick={handleNext} disabled={!currentStepIsValid()}>
                   Next →
                 </Button>
@@ -269,3 +326,5 @@ export default function AssessmentForm() {
     </div>
   );
 }
+
+    
