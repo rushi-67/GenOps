@@ -8,7 +8,7 @@ import Link from "next/link";
 import { useAuth } from '@/firebase';
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Logo from "@/components/logo";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useUser } from "@/firebase/provider";
@@ -20,12 +20,6 @@ export default function SignupPage() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState<string | null>(null);
-
-    useEffect(() => {
-        if (!isUserLoading && user && !user.isAnonymous) {
-          router.push('/dashboard');
-        }
-    }, [user, isUserLoading, router]);
 
     const handleEmailSignUp = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -45,7 +39,7 @@ export default function SignupPage() {
         }
     };
 
-    if (isUserLoading || (user && !user.isAnonymous)) {
+    if (isUserLoading) {
         return (
           <div className="flex h-screen items-center justify-center">
             <p>Loading...</p>
