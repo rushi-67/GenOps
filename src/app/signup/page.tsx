@@ -32,7 +32,6 @@ export default function SignupPage() {
             } else {
                 setError('An unexpected error occurred. Please try again later.');
             }
-            console.error(e);
         }
     };
 
