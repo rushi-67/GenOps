@@ -22,7 +22,7 @@ export default function SignupPage() {
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
-        if (!isUserLoading && user) {
+        if (!isUserLoading && user && !user.isAnonymous) {
           router.push('/dashboard');
         }
     }, [user, isUserLoading, router]);
@@ -45,7 +45,7 @@ export default function SignupPage() {
         }
     };
 
-    if (isUserLoading || user) {
+    if (isUserLoading || (user && !user.isAnonymous)) {
         return (
           <div className="flex h-screen items-center justify-center">
             <p>Loading...</p>
