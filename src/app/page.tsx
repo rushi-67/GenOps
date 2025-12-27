@@ -5,6 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { CheckCircle, Zap, Target, BrainCircuit } from 'lucide-react';
 import placeholderImages from '@/lib/placeholder-images.json';
 import Logo from '@/components/logo';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 
 const heroImage = placeholderImages.placeholderImages.find(p => p.id === 'hero');
 
@@ -41,7 +43,7 @@ export default function Home() {
             Turn Learning into an Epic Adventure
           </h1>
           <p className="max-w-3xl mx-auto text-lg md:text-xl text-muted-foreground mb-8">
-            QuestEd replaces the boring classroom with an Adaptive Gamified Learning Ecosystem. We fuse RPG mechanics with AI to transform education from a passive task into an active "Quest."
+            CareeBoost replaces the boring classroom with an Adaptive Gamified Learning Ecosystem. We fuse RPG mechanics with AI to transform education from a passive task into an active "Quest."
           </p>
           <Button asChild size="lg" className="font-bold text-lg shadow-lg hover:shadow-primary/50 transition-shadow">
             <Link href="/assessment">Start Your Quest!</Link>
@@ -64,7 +66,7 @@ export default function Home() {
         <section id="features" className="bg-primary/5 py-20 sm:py-32">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-16">
-              <h2 className="font-headline text-3xl md:text-4xl font-bold">The QuestEd Advantage</h2>
+              <h2 className="font-headline text-3xl md:text-4xl font-bold">The CareeBoost Advantage</h2>
               <p className="mt-4 text-lg text-muted-foreground">How we make learning unforgettable.</p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -84,9 +86,31 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        <section id="contact" className="py-20 sm:py-32">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-16">
+              <h2 className="font-headline text-3xl md:text-4xl font-bold">Contact Us</h2>
+              <p className="mt-4 text-lg text-muted-foreground">Have questions? We'd love to hear from you.</p>
+            </div>
+            <Card className="max-w-2xl mx-auto">
+                <CardContent className="p-6">
+                    <form className="space-y-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <Input placeholder="Your Name" />
+                            <Input type="email" placeholder="Your Email" />
+                        </div>
+                        <Input placeholder="Subject" />
+                        <Textarea placeholder="Your Message" rows={5} />
+                        <Button type="submit" className="w-full">Send Message</Button>
+                    </form>
+                </CardContent>
+            </Card>
+          </div>
+        </section>
       </main>
       <footer className="container mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-muted-foreground">
-        <p>&copy; {new Date().getFullYear()} QuestEd. All rights reserved.</p>
+        <p>&copy; {new Date().getFullYear()} CareeBoost. All rights reserved.</p>
       </footer>
     </div>
   );

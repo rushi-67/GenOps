@@ -37,7 +37,7 @@ export function UserNav() {
           <div className="flex flex-col space-y-1">
             <p className="text-sm font-medium leading-none">Player One</p>
             <p className="text-xs leading-none text-muted-foreground">
-              player.one@quested.com
+              player.one@careeboost.com
             </p>
           </div>
         </DropdownMenuLabel>

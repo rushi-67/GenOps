@@ -8,7 +8,7 @@ const Logo = () => {
         <Swords className="h-6 w-6" />
       </div>
       <span className="font-headline text-2xl font-bold">
-        QuestEd
+        CareeBoost
       </span>
     </Link>
   );
