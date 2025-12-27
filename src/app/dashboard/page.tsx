@@ -68,7 +68,7 @@ const recentActivities = [
 
 export default function DashboardPage() {
     return (
-        <div className="space-y-8">
+        <div className="space-y-6">
             <Card className="bg-gradient-to-r from-primary to-purple-600 text-primary-foreground shadow-lg">
                 <CardContent className="p-6 flex justify-between items-center">
                     <div>

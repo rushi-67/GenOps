@@ -20,7 +20,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, useRef } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { allQuests } from '@/lib/quests-data';
+import { allQuests } from '@/lib/quests-data.tsx';
 import SearchResults from '@/components/search-results';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -149,7 +149,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <UserNav />
             </div>
           </header>
-          <main className="flex-1 p-8">
+          <main className="flex-1 p-6 md:p-8">
             {children}
           </main>
         </SidebarInset>
