@@ -6,20 +6,40 @@ import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
-import { Loader2 } from "lucide-react";
+import { Loader2, Briefcase, GraduationCap, User, Target } from "lucide-react";
 import { generatePersonalizedQuestsAction } from "@/app/assessment/actions";
 import { useToast } from "@/hooks/use-toast";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
+import { cn } from "@/lib/utils";
 
-const interests = [
-  { id: "science", label: "Science & Technology" },
-  { id: "history", label: "History & Culture" },
-  { id: "math", label: "Mathematics" },
-  { id: "art", label: "Arts & Literature" },
-  { id: "programming", label: "Programming" },
+const learningGoals = [
+  {
+    id: "academic-excellence",
+    label: "Academic Excellence",
+    description: "Improve grades and test scores",
+    icon: <GraduationCap className="h-6 w-6" />,
+  },
+  {
+    id: "career-development",
+    label: "Career Development",
+    description: "Build skills for professional growth",
+    icon: <Briefcase className="h-6 w-6" />,
+  },
+  {
+    id: "personal-growth",
+    label: "Personal Growth",
+    description: "Learn for curiosity and self-improvement",
+    icon: <User className="h-6 w-6" />,
+  },
+  {
+    id: "competitive-exams",
+    label: "Competitive Exams",
+    description: "Prepare for entrance exams",
+    icon: <Target className="h-6 w-6" />,
+  },
 ];
 
 const calibrationQuestions = [
@@ -44,9 +64,7 @@ const calibrationQuestions = [
 ];
 
 const formSchema = z.object({
-  interests: z.array(z.string()).refine((value) => value.some((item) => item), {
-    message: "You have to select at least one item.",
-  }),
+  learningGoal: z.string({ required_error: "Please select a learning goal." }),
   q1: z.string().optional(),
   q2: z.string().optional(),
   q3: z.string().optional(),
@@ -60,19 +78,19 @@ export default function AssessmentForm() {
   const router = useRouter();
   const { toast } = useToast();
 
-  const { control, handleSubmit, trigger, getValues } = useForm<FormData>({
+  const { control, handleSubmit, trigger, getValues, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      interests: [],
+      learningGoal: "",
     },
   });
 
-  const totalSteps = 2 + calibrationQuestions.length;
+  const totalSteps = 1 + calibrationQuestions.length;
 
   const handleNext = async () => {
     let isValid = true;
     if (step === 0) {
-      isValid = await trigger("interests");
+      isValid = await trigger("learningGoal");
     } else if (step > 0 && step <= calibrationQuestions.length) {
       isValid = await trigger(`q${step}` as keyof FormData);
     }
@@ -90,10 +108,10 @@ export default function AssessmentForm() {
     setIsLoading(true);
     try {
       const userResponses = JSON.stringify(data);
-      const userInterests = data.interests.join(", ");
+      const userInterests = data.learningGoal;
       
       // In a real app, you would associate the result with the user
-      await generatePersonalizedQuests({ userResponses, userInterests });
+      await generatePersonalizedQuestsAction({ userResponses, userInterests });
       
       toast({
         title: "Your path is set!",
@@ -114,84 +132,112 @@ export default function AssessmentForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
-      <Progress value={(step / totalSteps) * 100} className="mb-8" />
-      
-      {isLoading ? (
-        <div className="flex flex-col items-center justify-center space-y-4 h-48">
-          <Loader2 className="h-12 w-12 animate-spin text-primary" />
-          <p className="font-headline text-lg">Our AI is forging your learning path...</p>
-        </div>
-      ) : (
-        <>
-          {step === 0 && (
-            <div className="space-y-4">
-              <h3 className="text-xl font-semibold">What are your interests?</h3>
-              <p className="text-muted-foreground">This helps us tailor your quests.</p>
-              <div className="grid grid-cols-2 gap-4">
-                <Controller
-                  name="interests"
-                  control={control}
-                  render={({ field }) => (
-                    <>
-                      {interests.map((item) => (
-                        <div key={item.id} className="flex items-center space-x-2">
-                          <Checkbox
-                            id={item.id}
-                            checked={field.value?.includes(item.id)}
-                            onCheckedChange={(checked) => {
-                              return checked
-                                ? field.onChange([...(field.value || []), item.id])
-                                : field.onChange(
-                                    (field.value || []).filter(
-                                      (value) => value !== item.id
-                                    )
-                                  );
-                            }}
-                          />
-                          <Label htmlFor={item.id} className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                            {item.label}
-                          </Label>
-                        </div>
-                      ))}
-                    </>
-                  )}
-                />
+    <Card className="w-full shadow-2xl">
+      <CardHeader>
+        <Progress value={(step / totalSteps) * 100} className="mb-8 h-2" />
+        {isLoading ? (
+          <div className="text-center">
+            <CardTitle className="font-headline text-3xl">Forging Your Path</CardTitle>
+            <CardDescription>Our AI is creating your personalized learning adventure.</CardDescription>
+          </div>
+        ) : (
+          <>
+            {step === 0 && (
+              <div className="text-center">
+                <CardTitle className="font-headline text-3xl">What are your learning goals?</CardTitle>
+                <CardDescription>Help us understand what you want to achieve with CareeBoost</CardDescription>
               </div>
+            )}
+            {step > 0 && step <= calibrationQuestions.length && (
+              <div className="text-center">
+                <CardTitle className="font-headline text-3xl">Calibration Question {step}</CardTitle>
+                <CardDescription>A few quick questions to gauge your current knowledge.</CardDescription>
+              </div>
+            )}
+          </>
+        )}
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-8 min-h-[300px] flex flex-col">
+          
+          {isLoading ? (
+            <div className="flex flex-col items-center justify-center space-y-4 flex-grow">
+              <Loader2 className="h-16 w-16 animate-spin text-primary" />
             </div>
-          )}
-
-          {step > 0 && step <= calibrationQuestions.length && (
-            <div className="space-y-4">
-               <h3 className="text-xl font-semibold">Calibration Question {step}</h3>
-               <p className="text-lg">{calibrationQuestions[step-1].text}</p>
+          ) : (
+            <div className="flex-grow">
+              {step === 0 && (
                 <Controller
-                  name={`q${step}` as keyof FormData}
+                  name="learningGoal"
                   control={control}
                   render={({ field }) => (
-                    <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="space-y-2">
-                      {calibrationQuestions[step - 1].options.map((option, index) => (
-                        <div key={index} className="flex items-center space-x-2">
-                          <RadioGroupItem value={option} id={`${calibrationQuestions[step-1].id}-opt${index}`} />
-                          <Label htmlFor={`${calibrationQuestions[step-1].id}-opt${index}`}>{option}</Label>
+                    <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {learningGoals.map((item) => (
+                        <div key={item.id}>
+                          <RadioGroupItem value={item.id} id={item.id} className="sr-only" />
+                          <Label htmlFor={item.id}>
+                            <Card className={cn("cursor-pointer hover:border-primary transition-all", field.value === item.id && "border-primary ring-2 ring-primary")}>
+                              <CardContent className="p-6 flex items-start gap-4">
+                                <div className="p-2 bg-primary/10 text-primary rounded-lg">
+                                  {item.icon}
+                                </div>
+                                <div>
+                                  <p className="font-semibold">{item.label}</p>
+                                  <p className="text-sm text-muted-foreground">{item.description}</p>
+                                </div>
+                              </CardContent>
+                            </Card>
+                          </Label>
                         </div>
                       ))}
                     </RadioGroup>
                   )}
                 />
+              )}
+
+              {step > 0 && step <= calibrationQuestions.length && (
+                 <div className="space-y-4 max-w-md mx-auto">
+                    <p className="text-lg text-center">{calibrationQuestions[step-1].text}</p>
+                     <Controller
+                       name={`q${step}` as keyof FormData}
+                       control={control}
+                       render={({ field }) => (
+                         <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="space-y-2">
+                           {calibrationQuestions[step - 1].options.map((option, index) => (
+                             <div key={index} className="flex items-center space-x-2 p-3 bg-background rounded-md border has-[:checked]:bg-primary/10 has-[:checked]:border-primary">
+                               <RadioGroupItem value={option} id={`${calibrationQuestions[step-1].id}-opt${index}`} />
+                               <Label htmlFor={`${calibrationQuestions[step-1].id}-opt${index}`} className="w-full cursor-pointer">{option}</Label>
+                             </div>
+                           ))}
+                         </RadioGroup>
+                       )}
+                     />
+                 </div>
+              )}
             </div>
           )}
           
-          <div className="flex justify-between">
-            {step > 0 && <Button type="button" variant="outline" onClick={handleBack}>Back</Button>}
-            {step < calibrationQuestions.length ? (
-              <Button type="button" onClick={handleNext} className="ml-auto">Next</Button>
-            ) : (
-               <Button type="submit" className="ml-auto">Forge My Path!</Button>
-            )}
-          </div>
-        </>
-      )}
-    </form>
+          {!isLoading && (
+            <div className="flex items-center justify-between pt-8">
+                <div>
+                    {step > 0 && <Button type="button" variant="outline" onClick={handleBack}>← Back</Button>}
+                </div>
+                <div className="flex items-center gap-4">
+                    <div className="flex gap-2">
+                        {Array.from({ length: totalSteps }).map((_, i) => (
+                            <div key={i} className={cn("h-2 w-2 rounded-full", i === step ? "bg-primary" : "bg-muted")}/>
+                        ))}
+                    </div>
+                    {step < totalSteps - 1 ? (
+                    <Button type="button" onClick={handleNext}>Next →</Button>
+                    ) : (
+                    <Button type="submit">Forge My Path!</Button>
+                    )}
+                </div>
+            </div>
+          )}
+        </form>
+      </CardContent>
+    </Card>
   );
 }
