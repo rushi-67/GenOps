@@ -12,7 +12,7 @@ import {
   SidebarTrigger,
   SidebarInset,
 } from '@/components/ui/sidebar';
-import { BarChart, Book, Home, Award, Lightbulb, Bell } from 'lucide-react';
+import { BarChart, Book, Home, Award, Lightbulb, Bell, Search, LayoutGrid } from 'lucide-react';
 import Logo from '@/components/logo';
 import { UserNav } from '@/components/user-nav';
 import { useUser } from '@/firebase';
@@ -54,9 +54,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   <Link href="/dashboard"><Home /> Overview</Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={pathname === '/dashboard/subjects'}>
+               <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={pathname.startsWith('/dashboard/subjects')}>
                   <Link href="/dashboard/subjects"><Book /> Subjects</Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={pathname === '/dashboard/quests'}>
+                  <Link href="/dashboard/quests"><LayoutGrid /> Quests</Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
@@ -81,8 +86,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b bg-background/80 px-6 backdrop-blur-sm">
             <SidebarTrigger />
             <div className="flex flex-1 items-center gap-4 justify-end">
-              <div className="w-full flex-1 md:w-auto md:flex-none">
-                <Input type="search" placeholder="Search courses, topics..." className="w-full md:w-64 lg:w-96" />
+              <div className="relative w-full max-w-md flex-1 md:w-auto md:flex-none">
+                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input type="search" placeholder="Search courses, topics..." className="w-full pl-8 md:w-64 lg:w-96" />
               </div>
               <Button variant="ghost" size="icon" className="rounded-full relative">
                 <Bell />
