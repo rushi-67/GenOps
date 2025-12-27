@@ -15,6 +15,7 @@ import { BookOpen, Home, Settings, Swords } from 'lucide-react';
 import Logo from '@/components/logo';
 import { UserNav } from '@/components/user-nav';
 import Mascot from '@/components/mascot';
+import { Button } from '@/components/ui/button';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
