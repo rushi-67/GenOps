@@ -37,7 +37,6 @@ export default function LoginPage() {
       } else {
         setError("An unexpected error occurred. Please try again later.");
       }
-      console.error(e);
     }
   };
 
