@@ -6,22 +6,52 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
 import { useAuth } from '@/firebase';
-import { initiateEmailSignUp } from '@/firebase/non-blocking-login';
+import { createUserWithEmailAndPassword } from "firebase/auth";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Logo from "@/components/logo";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { useUser } from "@/firebase/provider";
 
 export default function SignupPage() {
     const auth = useAuth();
+    const { user, isUserLoading } = useUser();
     const router = useRouter();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [error, setError] = useState<string | null>(null);
 
-    const handleEmailSignUp = (e: React.FormEvent) => {
+    useEffect(() => {
+        if (!isUserLoading && user) {
+          router.push('/dashboard');
+        }
+    }, [user, isUserLoading, router]);
+
+    const handleEmailSignUp = async (e: React.FormEvent) => {
         e.preventDefault();
-        initiateEmailSignUp(auth, email, password);
-        router.push('/assessment');
+        setError(null);
+        try {
+            await createUserWithEmailAndPassword(auth, email, password);
+            router.push('/assessment');
+        } catch (e: any) {
+            if (e.code === 'auth/email-already-in-use') {
+                setError('This email address is already in use.');
+            } else if (e.code === 'auth/weak-password') {
+                setError('The password is too weak. Please choose a stronger password.');
+            } else {
+                setError('An unexpected error occurred. Please try again later.');
+            }
+            console.error(e);
+        }
     };
+
+    if (isUserLoading || user) {
+        return (
+          <div className="flex h-screen items-center justify-center">
+            <p>Loading...</p>
+          </div>
+        );
+    }
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-primary/5">
@@ -35,6 +65,11 @@ export default function SignupPage() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleEmailSignUp} className="space-y-4">
+            {error && (
+                <Alert variant="destructive">
+                    <AlertDescription>{error}</AlertDescription>
+                </Alert>
+            )}
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <Input id="email" type="email" placeholder="m@example.com" required value={email} onChange={(e) => setEmail(e.target.value)} />
