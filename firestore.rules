@@ -1,229 +1,190 @@
 /**
- * @title Firebase Security Rules for QuestEd
- * @version 1.0
+ * Core Philosophy:
+ * This ruleset enforces a strict, user-centric security model where all user-specific data
+ * is isolated within a path dedicated to that user. The fundamental principle is that users
+ * can only access and manage their own information. Publicly accessible content is stored
+ * in a separate, top-level collection with read-only permissions for clients.
  *
- * @description
- * This ruleset is designed for the QuestEd learning platform during its
- * prototyping phase. It establishes a highly secure authorization model while
- * maintaining flexibility for data schema changes.
+ * Data Structure:
+ * The data is organized into two main branches:
+ * 1. /users/{userId}/... : This is the root for all private user data. Each user gets their
+ *    own document tree, containing their profile, assessments, knowledge graph, progress,
+ *    and interaction logs. Access to this entire tree is controlled by matching the
+ *    authenticated user's ID with the {userId} in the path.
+ * 2. /learningModules/{moduleId}: This is a top-level collection for globally shared content.
+ *    All authenticated users can read this content, but direct modification from the
+ *    client is disabled to ensure data integrity.
  *
- * @philosophy
- * Core Philosophy: A strict user-ownership model is enforced. All data that
- * belongs to a user is stored within a document tree exclusive to that user.
- * Public educational content is readable by anyone but cannot be modified by
- * clients, ensuring data integrity.
- *
- * @structure
- * Data Structure: The data is organized into two main categories:
- * 1. User-Private Data: Stored hierarchically under `/users/{userId}/...`. This
- *    includes user profiles, module progress, and assessment results. Access
- *    is strictly limited to the owner.
- * 2. Public Content: Top-level collections like `/modules`, `/learning_modules`,
- *    and `/assessments` store shared educational content. These are publicly
- *    readable to allow all users to browse the curriculum.
- *
- * @decisions
  * Key Security Decisions:
- * - User Isolation: A user can only access data within their own `/users/{userId}`
- *   path. They cannot read, write, or even know about the data of other users.
- * - No User Enumeration: The top-level `/users` collection is not listable,
- *   preventing malicious actors from scraping a list of all platform users.
- * - Read-Only Public Content: Shared content (modules, assessments) is public
- *   for reads but locked down for writes. This is a secure default, awaiting
- *   the implementation of an admin/content-creator role system.
- * - Path-Based Authorization: Rules heavily leverage the `{userId}` wildcard in
- *   the path, creating a fast and low-cost security model that avoids slow
- *   and expensive `get()` calls for ownership checks.
+ * - Strict Ownership: All user-related data in subcollections under /users/{userId} is
+ *   strictly owned by that user. They have full CRUD access to their own data.
+ * - No User Enumeration: Listing the top-level /users collection is explicitly forbidden
+ *   to protect user privacy and prevent data scraping.
+ * - Read-Only Public Content: The /learningModules collection is readable by any authenticated
+ *   user but is not writable from the client-side. This is a secure posture for managing
+ *   curated educational content.
+ * - Default Deny: The default security posture is to deny all access. Rules only open up
+ *   specific, intended pathways.
  *
+ * Denormalization for Authorization:
+ * To ensure fast and secure rule evaluation, this ruleset relies on denormalization.
+ * Every document within a user's private data tree (e.g., assessments, progress logs)
+ * contains a 'userId' field. Security rules validate on create that this field matches the
+ * owner's ID and that it remains immutable on update. This avoids slow and costly `get()`
+ * calls to parent documents and makes each rule self-contained and performant.
+ *
+ * Structural Segregation:
+ * The ruleset leverages structural segregation by separating private, user-owned data
+ * (/users/{userId}/...) from public, shared data (/learningModules). This separation
+ * allows for simpler, more secure, and more performant rules, especially for list operations,
+ * as the security posture of each collection is uniform and unambiguous.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ---------------------------------------------------------------------
+    // --------------------------------
     // Helper Functions
-    // ---------------------------------------------------------------------
+    // --------------------------------
 
     /**
-     * isSignedIn
-     * Checks if the user making the request is authenticated.
+     * Checks if the user is authenticated.
      */
     function isSignedIn() {
       return request.auth != null;
     }
 
     /**
-     * isOwner
-     * Validates that the currently authenticated user's UID matches the
-     * document's owner UID from the path.
+     * Checks if the authenticated user's UID matches the provided userId.
+     * This is the primary function for enforcing data ownership.
      */
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
     /**
-     * isExistingDoc
-     * A simple check to ensure a document exists before an update or delete.
-     */
-    function isExistingDoc() {
-      return resource != null;
-    }
-
-    /**
-     * isExistingOwner
-     * A convenience function that combines ownership and existence checks for
-     * state-changing operations like update and delete.
+     * Checks for ownership on an existing document. Used for update/delete.
+     * Enforces that the operation targets a document that already exists.
      */
     function isExistingOwner(userId) {
-      return isOwner(userId) && isExistingDoc();
+      return isOwner(userId) && resource != null;
     }
 
     /**
-     * isNewUserDocumentValid
-     * Validates that a new User document has its `id` field set to the
-     * creating user's UID, ensuring relational integrity.
+     * Validates that the 'userId' field in a new document matches the owner's UID.
+     * Enforces relational integrity on creation within a user's subcollection.
      */
-    function isNewUserDocumentValid(userId) {
-      return request.resource.data.id == userId;
-    }
-
-    /**
-     * isUserDocumentImmutable
-     * Ensures critical, unchangeable fields of a User document are not
-     * modified after creation.
-     */
-    function isUserDocumentImmutable() {
-      return request.resource.data.id == resource.data.id;
-    }
-
-    /**
-     * isNewSubcollectionDocValid
-     * Validates that a new document in a user's subcollection has its `userId`
-     * field correctly set to the owner's UID from the path.
-     */
-    function isNewSubcollectionDocValid(userId) {
+    function userSubcollectionDataIsValid(userId) {
       return request.resource.data.userId == userId;
     }
 
     /**
-     * isSubcollectionDocImmutable
-     * Ensures the `userId` field in a user's subcollection document cannot be
-     * changed after it has been created.
+     * Validates that the 'userId' field is immutable during an update.
+     * Prevents re-assigning ownership of a document.
      */
-    function isSubcollectionDocImmutable() {
+    function ownerFieldIsImmutable() {
       return request.resource.data.userId == resource.data.userId;
     }
 
-
-    // ---------------------------------------------------------------------
-    // User Data Collections
-    // ---------------------------------------------------------------------
+    // --------------------------------
+    // Collection Rules
+    // --------------------------------
 
     /**
-     * @description A user can create, read, and update their own user document.
-     *              Listing all users is strictly forbidden to protect privacy.
-     * @path        /users/{userId}
-     * @allow       A signed-in user with UID 'user123' can (create) their own document at `/users/user123`.
-     * @deny        A user with UID 'user456' tries to (get) the document at `/users/user123`.
-     * @principle   Restricts access to a user's own data tree and prevents user enumeration.
+     * @description Controls access to user profile documents.
+     * @path /users/{userId}
+     * @allow (get) A user (auth.uid='user_abc') reading their own profile at /users/user_abc.
+     * @allow (create) A new user (auth.uid='user_abc') creating their profile at /users/user_abc.
+     * @deny (list) Any user trying to list all documents in the /users collection.
+     * @deny (get) A user (auth.uid='user_xyz') trying to read another user's profile at /users/user_abc.
+     * @principle Restricts access to a user's own data tree and allows self-creation of a root profile.
      */
     match /users/{userId} {
       allow get: if isOwner(userId);
       allow list: if false;
-      allow create: if isOwner(userId) && isNewUserDocumentValid(userId);
-      allow update: if isExistingOwner(userId) && isUserDocumentImmutable();
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
       allow delete: if isExistingOwner(userId);
 
       /**
-       * @description A user can fully manage their own profile document within their own user space.
-       * @path        /users/{userId}/profile/{profileId}
-       * @allow       User 'user123' can (create) a document at `/users/user123/profile/profile_abc`.
-       * @deny        User 'user456' tries to (update) a document at `/users/user123/profile/profile_abc`.
-       * @principle   Enforces strict document ownership within a user's data tree.
+       * @description Controls access to a user's private assessments.
+       * @path /users/{userId}/assessments/{assessmentId}
+       * @allow (create) An owner (auth.uid='user_abc') creating an assessment in their own subcollection.
+       * @allow (list) An owner (auth.uid='user_abc') listing their own assessments.
+       * @deny (create) An owner (auth.uid='user_abc') creating an assessment for another user ('userId': 'user_xyz').
+       * @deny (get) A user (auth.uid='user_xyz') reading an assessment belonging to 'user_abc'.
+       * @principle Enforces document ownership and validates relational integrity via the denormalized 'userId' field.
        */
-      match /profile/{profileId} {
-        allow get: if isOwner(userId);
-        allow list: if isOwner(userId);
-        allow create: if isOwner(userId) && isNewSubcollectionDocValid(userId);
-        allow update: if isExistingOwner(userId) && isSubcollectionDocImmutable();
+      match /assessments/{assessmentId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && userSubcollectionDataIsValid(userId);
+        allow update: if isExistingOwner(userId) && ownerFieldIsImmutable();
         allow delete: if isExistingOwner(userId);
       }
 
       /**
-       * @description A user can fully manage their own module progress records.
-       * @path        /users/{userId}/module_progress/{userModuleProgressId}
-       * @allow       User 'user123' can (create) their progress at `/users/user123/module_progress/progress_abc`.
-       * @deny        User 'user456' tries to (list) progress at `/users/user123/module_progress`.
-       * @principle   Enforces strict document ownership within a user's data tree.
+       * @description Controls access to a user's private knowledge graph nodes.
+       * @path /users/{userId}/knowledgeGraphNodes/{knowledgeGraphNodeId}
+       * @allow (create) An owner (auth.uid='user_abc') creating a knowledge graph node in their own subcollection.
+       * @allow (list) An owner (auth.uid='user_abc') listing their own knowledge graph nodes.
+       * @deny (create) An owner (auth.uid='user_abc') creating a node with a mismatched 'userId' field.
+       * @deny (get) A user (auth.uid='user_xyz') reading a node belonging to 'user_abc'.
+       * @principle Enforces document ownership and validates relational integrity via the denormalized 'userId' field.
        */
-      match /module_progress/{userModuleProgressId} {
-        allow get: if isOwner(userId);
-        allow list: if isOwner(userId);
-        allow create: if isOwner(userId) && isNewSubcollectionDocValid(userId);
-        allow update: if isExistingOwner(userId) && isSubcollectionDocImmutable();
+      match /knowledgeGraphNodes/{knowledgeGraphNodeId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && userSubcollectionDataIsValid(userId);
+        allow update: if isExistingOwner(userId) && ownerFieldIsImmutable();
         allow delete: if isExistingOwner(userId);
       }
 
       /**
-       * @description A user can fully manage their own assessment results.
-       * @path        /users/{userId}/assessment_results/{userAssessmentResultId}
-       * @allow       User 'user123' can (create) their result at `/users/user123/assessment_results/result_abc`.
-       * @deny        User 'user456' tries to (get) a result at `/users/user123/assessment_results/result_abc`.
-       * @principle   Enforces strict document ownership within a user's data tree.
+       * @description Controls access to a user's progress on learning modules.
+       * @path /users/{userId}/moduleProgress/{userModuleProgressId}
+       * @allow (create) An owner (auth.uid='user_abc') creating a progress document for a module.
+       * @allow (list) An owner (auth.uid='user_abc') listing their own module progress.
+       * @deny (create) An owner (auth.uid='user_abc') creating progress data with a mismatched 'userId' field.
+       * @deny (get) A user (auth.uid='user_xyz') reading progress data belonging to 'user_abc'.
+       * @principle Enforces document ownership and validates relational integrity via the denormalized 'userId' field.
        */
-      match /assessment_results/{userAssessmentResultId} {
-        allow get: if isOwner(userId);
-        allow list: if isOwner(userId);
-        allow create: if isOwner(userId) && isNewSubcollectionDocValid(userId);
-        allow update: if isExistingOwner(userId) && isSubcollectionDocImmutable();
+      match /moduleProgress/{userModuleProgressId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && userSubcollectionDataIsValid(userId);
+        allow update: if isExistingOwner(userId) && ownerFieldIsImmutable();
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description Controls access to a user's private interaction logs.
+       * @path /users/{userId}/interactionLogs/{interactionLogId}
+       * @allow (create) An owner (auth.uid='user_abc') creating an interaction log in their own subcollection.
+       * @allow (list) An owner (auth.uid='user_abc') listing their own interaction logs.
+       * @deny (create) An owner (auth.uid='user_abc') creating a log with a mismatched 'userId' field.
+       * @deny (get) A user (auth.uid='user_xyz') reading a log belonging to 'user_abc'.
+       * @principle Enforces document ownership and validates relational integrity via the denormalized 'userId' field.
+       */
+      match /interactionLogs/{interactionLogId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && userSubcollectionDataIsValid(userId);
+        allow update: if isExistingOwner(userId) && ownerFieldIsImmutable();
         allow delete: if isExistingOwner(userId);
       }
     }
 
-    // ---------------------------------------------------------------------
-    // Public Content Collections
-    // ---------------------------------------------------------------------
-
     /**
-     * @description Learning modules are public for anyone to read. Writes are disabled.
-     * @path        /learning_modules/{moduleId}
-     * @allow       Any user, signed-in or not, can (get) a document at `/learning_modules/module_abc`.
-     * @deny        Any user tries to (create) or (update) a learning module.
-     * @principle   Provides public read access to shared content while preventing unauthorized modifications.
+     * @description Controls access to public, read-only learning modules.
+     * @path /learningModules/{learningModuleId}
+     * @allow (get) Any signed-in user reading a learning module.
+     * @allow (list) Any signed-in user listing all available learning modules.
+     * @deny (create) Any user trying to create a new learning module from the client.
+     * @deny (update) Any user trying to update an existing learning module from the client.
+     * @principle Provides public read access to shared content while preventing all client-side writes to maintain data integrity.
      */
-    match /learning_modules/{moduleId} {
-      allow get: if true;
-      allow list: if true;
-      // CRITICAL: Cannot implement owner-only writes. The 'LearningModule' entity is missing an 'ownerId' or 'authorId' field.
-      allow create, update, delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
-    }
-
-    /**
-     * @description Modules are public for anyone to read. Writes are disabled.
-     * @path        /modules/{moduleId}
-     * @allow       Any user, signed-in or not, can (list) the modules collection.
-     * @deny        Any user tries to (create) or (update) a module.
-     * @principle   Provides public read access to shared content while preventing unauthorized modifications.
-     */
-    match /modules/{moduleId} {
-      allow get: if true;
-      allow list: if true;
-      // CRITICAL: Cannot implement owner-only writes. The 'Module' entity is missing an 'ownerId' or 'authorId' field.
-      allow create, update, delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
-    }
-
-    /**
-     * @description Assessments are public for anyone to read. Writes are disabled.
-     * @path        /assessments/{assessmentId}
-     * @allow       Any user, signed-in or not, can (get) an assessment document.
-     * @deny        Any user tries to (delete) an assessment.
-     * @principle   Provides public read access to shared content while preventing unauthorized modifications.
-     */
-    match /assessments/{assessmentId} {
-      allow get: if true;
-      allow list: if true;
-      // CRITICAL: Cannot implement owner-only writes. The 'Assessment' entity is missing an 'ownerId' or 'authorId' field.
-      allow create, update, delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
+    match /learningModules/{learningModuleId} {
+      allow get, list: if isSignedIn();
+      allow create: if false; // Writes should be handled by a trusted backend/admin SDK.
+      allow update: if false; // The entity schema is missing an authorId/ownerId for client-side write validation.
+      allow delete: if false;
     }
   }
 }
