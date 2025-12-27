@@ -37,6 +37,14 @@ export function UserNav() {
 
   const getInitials = (email?: string | null) => {
     if (!email) return 'U';
+    const name = user?.displayName;
+    if(name) {
+      const parts = name.split(' ');
+      if(parts.length > 1) {
+        return `${parts[0][0]}${parts[parts.length - 1][0]}`;
+      }
+      return name.substring(0,2);
+    }
     return email.substring(0, 2).toUpperCase();
   }
 
@@ -46,7 +54,7 @@ export function UserNav() {
         <Button variant="ghost" className="relative h-10 w-10 rounded-full">
           <Avatar className="h-10 w-10">
             {user?.photoURL ? (
-              <AvatarImage src={user.photoURL} alt="User Avatar" />
+              <AvatarImage src={user.photoURL} alt={user.displayName || "User Avatar"} />
             ) : userAvatar ? (
                <AvatarImage src={userAvatar.imageUrl} alt="User Avatar" data-ai-hint={userAvatar.imageHint}/>
             ) : null}
@@ -57,9 +65,9 @@ export function UserNav() {
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">{user?.displayName || 'Adventurer'}</p>
+            <p className="text-sm font-medium leading-none">{user?.displayName || 'Alex Johnson'}</p>
             <p className="text-xs leading-none text-muted-foreground">
-              {user?.email || 'anon@careeboost.com'}
+              {user?.email || 'Level 12 Scholar'}
             </p>
           </div>
         </DropdownMenuLabel>

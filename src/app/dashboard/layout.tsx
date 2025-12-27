@@ -11,16 +11,15 @@ import {
   SidebarHeader,
   SidebarTrigger,
   SidebarInset,
-  SidebarFooter,
 } from '@/components/ui/sidebar';
-import { BookOpen, Home, Settings, Swords } from 'lucide-react';
+import { BarChart, Book, Home, Award, Lightbulb, Bell } from 'lucide-react';
 import Logo from '@/components/logo';
 import { UserNav } from '@/components/user-nav';
-import Mascot from '@/components/mascot';
-import { Button } from '@/components/ui/button';
 import { useUser } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { user, isUserLoading } = useUser();
@@ -51,30 +50,46 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton asChild isActive>
-                  <Link href="/dashboard"><Home /> My Quests</Link>
+                  <Link href="/dashboard"><Home /> Overview</Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton asChild>
-                  <Link href="#"><BookOpen /> Knowledge Base</Link>
+                  <Link href="#"><Book /> Subjects</Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton asChild>
-                  <Link href="#"><Swords /> Arena</Link>
+                  <Link href="#"><Award /> Achievements</Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild>
+                  <Link href="#"><BarChart /> Analytics</Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild>
+                  <Link href="#"><Lightbulb /> Recommendations</Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
           </SidebarContent>
-          <SidebarFooter className='items-center'>
-            <Mascot />
-          </SidebarFooter>
         </Sidebar>
         <SidebarInset>
           <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b bg-background/80 px-6 backdrop-blur-sm">
             <SidebarTrigger />
-            <div className="flex items-center gap-4">
-              <Button variant="outline">Feedback</Button>
+            <div className="flex flex-1 items-center gap-4 justify-end">
+              <div className="w-full flex-1 md:w-auto md:flex-none">
+                <Input type="search" placeholder="Search courses, topics..." className="w-full md:w-64 lg:w-96" />
+              </div>
+              <Button variant="ghost" size="icon" className="rounded-full relative">
+                <Bell />
+                <span className="absolute -top-0 -right-0 flex h-3 w-3">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500 justify-center items-center text-white text-[10px]">3</span>
+                </span>
+              </Button>
               <UserNav />
             </div>
           </header>

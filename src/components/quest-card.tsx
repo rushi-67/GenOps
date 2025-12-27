@@ -40,13 +40,15 @@ export default function QuestCard({ quest }: { quest: Quest }) {
         <p className="text-muted-foreground text-sm">{quest.description}</p>
       </CardContent>
       <CardFooter className="flex flex-col items-start gap-4">
-        <div className="w-full">
-            <div className="flex justify-between text-sm text-muted-foreground mb-1">
-                <span>Progress</span>
-                <span>{quest.progress}%</span>
+        {quest.status !== 'new' && (
+            <div className="w-full">
+                <div className="flex justify-between text-sm text-muted-foreground mb-1">
+                    <span>Progress</span>
+                    <span>{quest.progress}%</span>
+                </div>
+              <Progress value={quest.progress} />
             </div>
-          <Progress value={quest.progress} />
-        </div>
+        )}
         <Button asChild className="w-full">
           <Link href={`/dashboard/quests/${quest.id}`}>
             {quest.status === 'in-progress' ? 'Continue Quest' : quest.status === 'completed' ? 'Review' : 'Start Quest'}
