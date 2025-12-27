@@ -103,13 +103,13 @@ export default function AssessmentForm() {
   const selectedInterests = watch("subjectInterests");
 
   const handleNext = async () => {
-    let fieldToValidate: (keyof FormData)[] = [];
+    let fieldToValidate: (keyof FormData) | (keyof FormData)[] = [];
     if (step === 0) {
-      fieldToValidate.push("learningGoal");
+      fieldToValidate = "learningGoal";
     } else if (step === 1) {
-      fieldToValidate.push("subjectInterests");
-    } else if (step > 1 && step <= 1 + calibrationQuestions.length) {
-      fieldToValidate.push(`q${step - 1}` as keyof FormData);
+      fieldToValidate = "subjectInterests";
+    } else if (step > 1 && step < totalSteps) {
+      fieldToValidate = `q${step - 1}` as keyof FormData;
     }
     
     const isValid = await trigger(fieldToValidate);
@@ -128,6 +128,17 @@ export default function AssessmentForm() {
   };
 
   const onSubmit = async (data: FormData) => {
+    // Final validation before submitting
+    const allFieldsValid = await trigger();
+    if (!allFieldsValid) {
+        toast({
+            title: "Incomplete form",
+            description: "Please go back and fill out all the fields.",
+            variant: "destructive",
+        });
+        return;
+    }
+
     setIsLoading(true);
     try {
       const userResponses = JSON.stringify({q1: data.q1, q2: data.q2, q3: data.q3});
@@ -156,9 +167,12 @@ export default function AssessmentForm() {
   const currentStepIsValid = () => {
     if (step === 0) return !!getValues("learningGoal");
     if (step === 1) return getValues("subjectInterests").length > 0;
-    if (step > 1 && step <= 1 + calibrationQuestions.length) {
+    if (step > 1 && step < totalSteps) {
         const fieldName = `q${step-1}` as keyof FormData;
         return !!getValues(fieldName) && !errors[fieldName];
+    }
+    if (step === totalSteps) {
+      return true; // Always allow submission on the final step
     }
     return false;
   }
@@ -306,16 +320,16 @@ export default function AssessmentForm() {
             </div>
             <div className="flex items-center gap-4">
               <div className="flex gap-2">
-                {Array.from({ length: totalSteps }).map((_, i) => (
+                {Array.from({ length: totalSteps + 1 }).map((_, i) => (
                   <div key={i} className={cn("h-2 w-2 rounded-full", i === step ? "bg-primary" : "bg-muted")} />
                 ))}
               </div>
-              {step < totalSteps -1 ? (
+              {step < totalSteps ? (
                 <Button type="button" onClick={handleNext} disabled={!currentStepIsValid()}>
                   Next →
                 </Button>
               ) : (
-                <Button type="submit" disabled={!currentStepIsValid()}>
+                <Button type="submit" disabled={isLoading}>
                   Forge My Path!
                 </Button>
               )}
@@ -326,5 +340,3 @@ export default function AssessmentForm() {
     </div>
   );
 }
-
-    
