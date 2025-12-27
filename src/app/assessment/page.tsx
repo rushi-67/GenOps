@@ -3,7 +3,7 @@ import Logo from "@/components/logo";
 
 export default function AssessmentPage() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-primary/5">
+    <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-gradient-to-br from-primary/5 via-background to-background">
       <div className="w-full max-w-4xl mx-auto">
         <div className="flex justify-between items-center mb-4">
           <Logo />
