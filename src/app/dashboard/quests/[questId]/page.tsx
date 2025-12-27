@@ -3,7 +3,7 @@ import { ArrowLeft, BookOpen } from "lucide-react";
 import Quiz from "@/components/quiz";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { allQuests } from "@/lib/quests-data";
+import { allQuests } from "@/lib/quests-data.tsx";
 import { notFound } from "next/navigation";
 
 export default function QuestPage({ params }: { params: { questId: string } }) {

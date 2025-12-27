@@ -3,7 +3,7 @@ import QuestCard from "@/components/quest-card";
 import { ArrowLeft, Calculator, Microscope, Landmark, PenTool, Code, Palette, Book, BrainCircuit, FlaskConical, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { allQuests } from "@/lib/quests-data";
+import { allQuests } from "@/lib/quests-data.tsx";
 
 const subjectDetails: { [key: string]: { name: string; icon: React.ReactNode, description: string } } = {
     'mathematics': { name: 'Mathematics', icon: <Calculator className="h-10 w-10" />, description: 'Sharpen your mind with numbers, patterns, and logic.' },
