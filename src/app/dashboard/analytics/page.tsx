@@ -3,8 +3,8 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
-  BarChart,
-  Bar,
+  LineChart,
+  Line,
   XAxis,
   YAxis,
   Tooltip,
@@ -12,6 +12,7 @@ import {
   RadialBarChart,
   RadialBar,
   PolarAngleAxis,
+  CartesianGrid,
 } from 'recharts';
 
 const weeklyActivity = [
@@ -70,15 +71,21 @@ export default function AnalyticsPage() {
           </CardHeader>
           <CardContent className="h-80">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={weeklyActivity} layout="vertical" margin={{ left: -10 }}>
-                <XAxis type="number" hide />
-                <YAxis
-                  type="category"
+              <LineChart data={weeklyActivity} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                <XAxis
                   dataKey="day"
                   stroke="hsl(var(--foreground))"
                   fontSize={12}
                   tickLine={false}
                   axisLine={false}
+                />
+                <YAxis
+                  stroke="hsl(var(--foreground))"
+                  fontSize={12}
+                  tickLine={false}
+                  axisLine={false}
+                  tickFormatter={(value) => `${value}h`}
                 />
                 <Tooltip
                   cursor={{ fill: 'hsl(var(--muted))' }}
@@ -93,13 +100,14 @@ export default function AnalyticsPage() {
                     return null;
                   }}
                 />
-                <Bar
+                <Line
+                  type="monotone"
                   dataKey="hours"
-                  background={{ fill: 'hsl(var(--muted))', radius: 8 }}
-                  radius={[8, 8, 8, 8]}
-                  className="fill-primary"
+                  strokeWidth={2}
+                  className="stroke-primary"
+                  dot={{ r: 4, className: "fill-primary" }}
                 />
-              </BarChart>
+              </LineChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
@@ -109,31 +117,43 @@ export default function AnalyticsPage() {
           </CardHeader>
           <CardContent className="h-80">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={pointsThisWeek} layout="vertical" margin={{ left: -10 }}>
-                <XAxis type="number" hide />
-                <YAxis
-                  type="category"
-                  dataKey="day"
-                  stroke="hsl(var(--foreground))"
-                  fontSize={12}
-                  tickLine={false}
-                  axisLine={false}
-                />
-                <Tooltip
-                  cursor={{ fill: 'hsl(var(--muted))' }}
-                  content={({ active, payload }) => {
-                    if (active && payload && payload.length) {
-                      return (
-                        <div className="rounded-lg border bg-background p-2 shadow-sm">
-                          <p className="text-sm font-bold">{`${payload[0].value}pts`}</p>
-                        </div>
-                      );
-                    }
-                    return null;
-                  }}
-                />
-                <Bar dataKey="points" background={{ fill: 'hsl(var(--muted))', radius: 8 }} radius={[8, 8, 8, 8]} className="fill-[hsl(var(--chart-1))]" />
-              </BarChart>
+                <LineChart data={pointsThisWeek} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false}/>
+                    <XAxis
+                        dataKey="day"
+                        stroke="hsl(var(--foreground))"
+                        fontSize={12}
+                        tickLine={false}
+                        axisLine={false}
+                    />
+                    <YAxis
+                        stroke="hsl(var(--foreground))"
+                        fontSize={12}
+                        tickLine={false}
+                        axisLine={false}
+                        tickFormatter={(value) => `${value}`}
+                    />
+                    <Tooltip
+                        cursor={{ fill: 'hsl(var(--muted))' }}
+                        content={({ active, payload }) => {
+                            if (active && payload && payload.length) {
+                                return (
+                                <div className="rounded-lg border bg-background p-2 shadow-sm">
+                                    <p className="text-sm font-bold">{`${payload[0].value}pts`}</p>
+                                </div>
+                                );
+                            }
+                            return null;
+                        }}
+                    />
+                    <Line
+                        type="monotone"
+                        dataKey="points"
+                        strokeWidth={2}
+                        className="stroke-[hsl(var(--chart-1))]"
+                        dot={{ r: 4, className: "fill-[hsl(var(--chart-1))]" }}
+                    />
+                </LineChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
