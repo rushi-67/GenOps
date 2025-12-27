@@ -1,4 +1,3 @@
-
 'use client';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,11 +10,9 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Logo from "@/components/logo";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { useUser } from "@/firebase/provider";
 
 export default function SignupPage() {
     const auth = useAuth();
-    const { user, isUserLoading } = useUser();
     const router = useRouter();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -38,14 +35,6 @@ export default function SignupPage() {
             console.error(e);
         }
     };
-
-    if (isUserLoading) {
-        return (
-          <div className="flex h-screen items-center justify-center">
-            <p>Loading...</p>
-          </div>
-        );
-    }
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-primary/5">

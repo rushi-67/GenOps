@@ -1,4 +1,3 @@
-
 "use client"
 
 import {
@@ -30,8 +29,8 @@ export function UserNav() {
   const { user } = useUser();
   const router = useRouter();
 
-  const handleSignOut = () => {
-    signOut(auth);
+  const handleSignOut = async () => {
+    await signOut(auth);
     router.push('/');
   };
 
@@ -65,9 +64,9 @@ export function UserNav() {
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">{user?.displayName || 'Alex Johnson'}</p>
+            <p className="text-sm font-medium leading-none">{user?.isAnonymous ? 'Anonymous User' : user?.displayName || 'Alex Johnson'}</p>
             <p className="text-xs leading-none text-muted-foreground">
-              {user?.email || 'Level 12 Scholar'}
+              {user?.isAnonymous ? 'Guest' : user?.email || 'Level 12 Scholar'}
             </p>
           </div>
         </DropdownMenuLabel>

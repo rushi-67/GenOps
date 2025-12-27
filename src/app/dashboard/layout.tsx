@@ -1,4 +1,3 @@
-
 'use client';
 import Link from 'next/link';
 import {
@@ -124,7 +123,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <SidebarInset>
           <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-4 border-b bg-background/80 px-6 backdrop-blur-sm">
             <SidebarTrigger />
-            <div className="flex flex-1 items-center gap-4 justify-end">
+            <div className="flex flex-1 items-center gap-4">
               <div ref={searchContainerRef} className="relative w-full max-w-md">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input 
@@ -139,6 +138,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   <SearchResults results={searchResults} query={searchQuery} />
                 )}
               </div>
+              <div className="flex-1" />
               <Button variant="ghost" size="icon" className="rounded-full relative">
                 <Bell />
                 <span className="absolute -top-0 -right-0 flex h-3 w-3">

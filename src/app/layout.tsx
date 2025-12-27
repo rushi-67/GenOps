@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export const metadata: Metadata = {
-  title: 'CareeBoost',
+  title: 'QuestEd',
   description: 'Turn learning into an epic adventure.',
 };
 
