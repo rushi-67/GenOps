@@ -1,6 +1,6 @@
 
 import QuestCard from "@/components/quest-card";
-import { allQuests } from "@/lib/quests-data.tsx";
+import { allQuests } from "@/lib/quests-data";
 
 export default function QuestsPage() {
     return (
