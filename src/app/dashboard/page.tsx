@@ -39,6 +39,33 @@ const stats = [
     }
 ];
 
+const recentActivities = [
+    {
+        title: 'Math Wizard Badge Earned',
+        time: '2 hours ago',
+        icon: <Trophy className="h-6 w-6 text-yellow-500" />,
+        bgColor: 'bg-yellow-500/10'
+    },
+    {
+        title: 'Physics Lab Simulation Completed',
+        time: '4 hours ago',
+        icon: <CheckCircle className="h-6 w-6 text-green-500" />,
+        bgColor: 'bg-green-500/10'
+    },
+    {
+        title: '7-Day Learning Streak!',
+        time: '1 day ago',
+        icon: <Flame className="h-6 w-6 text-orange-500" />,
+        bgColor: 'bg-orange-500/10'
+    },
+    {
+        title: 'Advanced Level Unlocked in History',
+        time: '2 days ago',
+        icon: <Star className="h-6 w-6 text-purple-500" />,
+        bgColor: 'bg-purple-500/10'
+    }
+];
+
 export default function DashboardPage() {
     return (
         <div className="space-y-8">
@@ -89,35 +116,55 @@ export default function DashboardPage() {
                 ))}
             </div>
 
-            <div>
-                <div className="flex justify-between items-center mb-4">
-                    <h2 className="text-2xl font-bold">Recommended for You</h2>
-                    <Badge variant="outline" className="border-primary text-primary">Based on your interests</Badge>
-                </div>
-                <Card className="overflow-hidden hover:shadow-lg transition-shadow">
-                    <div className="grid grid-cols-1 md:grid-cols-3">
-                        <div className="relative md:col-span-1">
-                            <Image src="https://picsum.photos/seed/renaissance/600/400" alt="Renaissance Art" width={600} height={400} className="object-cover w-full h-full" data-ai-hint="renaissance art" />
-                            <Badge className="absolute top-2 left-2 bg-green-100 text-green-800">Easy</Badge>
-                        </div>
-                        <div className="md:col-span-2 p-6 flex flex-col">
-                            <h3 className="font-headline text-2xl font-bold mb-1">Renaissance Art Analysis</h3>
-                            <Badge variant="secondary" className="w-fit mb-4">History</Badge>
-                            <p className="text-muted-foreground flex-grow mb-4">Explore the masterpieces of the Italian Renaissance and understand the cultural context behind them.</p>
-                            <div className="flex items-center justify-between text-muted-foreground text-sm mb-4">
-                                <div className="flex items-center gap-2">
-                                    <Clock className="h-4 w-4" />
-                                    <span>20 min</span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <Star className="h-4 w-4" />
-                                    <span>75 points</span>
-                                </div>
-                            </div>
-                            <Button className="w-full">Start Learning</Button>
-                        </div>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div className="lg:col-span-2">
+                    <div className="flex justify-between items-center mb-4">
+                        <h2 className="text-2xl font-bold">Recommended for You</h2>
+                        <Badge variant="outline" className="border-primary text-primary">Based on your interests</Badge>
                     </div>
-                </Card>
+                    <Card className="overflow-hidden hover:shadow-lg transition-shadow">
+                        <div className="grid grid-cols-1 md:grid-cols-3">
+                            <div className="relative md:col-span-1">
+                                <Image src="https://picsum.photos/seed/renaissance/600/400" alt="Renaissance Art" width={600} height={400} className="object-cover w-full h-full" data-ai-hint="renaissance art" />
+                                <Badge className="absolute top-2 left-2 bg-green-100 text-green-800">Easy</Badge>
+                            </div>
+                            <div className="md:col-span-2 p-6 flex flex-col">
+                                <h3 className="font-headline text-2xl font-bold mb-1">Renaissance Art Analysis</h3>
+                                <Badge variant="secondary" className="w-fit mb-4">History</Badge>
+                                <p className="text-muted-foreground flex-grow mb-4">Explore the masterpieces of the Italian Renaissance and understand the cultural context behind them.</p>
+                                <div className="flex items-center justify-between text-muted-foreground text-sm mb-4">
+                                    <div className="flex items-center gap-2">
+                                        <Clock className="h-4 w-4" />
+                                        <span>20 min</span>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <Star className="h-4 w-4" />
+                                        <span>75 points</span>
+                                    </div>
+                                </div>
+                                <Button className="w-full">Start Learning</Button>
+                            </div>
+                        </div>
+                    </Card>
+                </div>
+                <div className="lg:col-span-1">
+                    <h2 className="text-2xl font-bold mb-4">Recent Activity</h2>
+                    <Card>
+                        <CardContent className="p-6 space-y-4">
+                            {recentActivities.map((activity, index) => (
+                                <div key={index} className="flex items-center gap-4">
+                                    <div className={`p-3 rounded-full ${activity.bgColor}`}>
+                                        {activity.icon}
+                                    </div>
+                                    <div>
+                                        <p className="font-semibold">{activity.title}</p>
+                                        <p className="text-sm text-muted-foreground">{activity.time}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </CardContent>
+                    </Card>
+                </div>
             </div>
         </div>
     );
