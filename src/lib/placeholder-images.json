@@ -1,3 +1,40 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero",
+      "description": "Anime-style hero image for QuestEd landing page",
+      "imageUrl": "https://images.unsplash.com/photo-1765633358966-45a72a11fdaa?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxhbmltZSUyMGZhbnRhc3l8ZW58MHx8fHwxNzY2NzUxOTkzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "anime fantasy"
+    },
+    {
+      "id": "feature-calibration",
+      "description": "Icon for AI Calibration feature",
+      "imageUrl": "https://images.unsplash.com/photo-1730371851241-aad9cf97525f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxtYWdpYyUyMGNvbXBhc3N8ZW58MHx8fHwxNzY2ODEzMDkwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "magic compass"
+    },
+    {
+      "id": "feature-gamification",
+      "description": "Icon for Gamification feature",
+      "imageUrl": "https://images.unsplash.com/photo-1632312527375-bd5d5a0d3484?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxnYW1lJTIwY29udHJvbGxlcnxlbnwwfHx8fDE3NjY3Njk1Mjh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "game controller"
+    },
+    {
+      "id": "feature-tracking",
+      "description": "Icon for Knowledge Tracking feature",
+      "imageUrl": "https://images.unsplash.com/photo-1728675437273-d83d4cfaf938?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxnbG93aW5nJTIwYnJhaW58ZW58MHx8fHwxNzY2NzY2ODM3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "glowing brain"
+    },
+    {
+      "id": "quest-map",
+      "description": "Background for the quest map",
+      "imageUrl": "https://images.unsplash.com/photo-1720253814850-0b81a96f52ff?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxmYW50YXN5JTIwbWFwfGVufDB8fHx8MTc2Njc0MDYwNnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "fantasy map"
+    },
+    {
+      "id": "user-avatar",
+      "description": "Default user avatar",
+      "imageUrl": "https://images.unsplash.com/photo-1665042099439-39d93c1117e6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxhbmltZSUyMGNoYXJhY3RlcnxlbnwwfHx8fDE3NjY3MzIyMTl8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "anime character"
+    }
+  ]
 }
