@@ -1,0 +1,229 @@
+/**
+ * @title Firebase Security Rules for QuestEd
+ * @version 1.0
+ *
+ * @description
+ * This ruleset is designed for the QuestEd learning platform during its
+ * prototyping phase. It establishes a highly secure authorization model while
+ * maintaining flexibility for data schema changes.
+ *
+ * @philosophy
+ * Core Philosophy: A strict user-ownership model is enforced. All data that
+ * belongs to a user is stored within a document tree exclusive to that user.
+ * Public educational content is readable by anyone but cannot be modified by
+ * clients, ensuring data integrity.
+ *
+ * @structure
+ * Data Structure: The data is organized into two main categories:
+ * 1. User-Private Data: Stored hierarchically under `/users/{userId}/...`. This
+ *    includes user profiles, module progress, and assessment results. Access
+ *    is strictly limited to the owner.
+ * 2. Public Content: Top-level collections like `/modules`, `/learning_modules`,
+ *    and `/assessments` store shared educational content. These are publicly
+ *    readable to allow all users to browse the curriculum.
+ *
+ * @decisions
+ * Key Security Decisions:
+ * - User Isolation: A user can only access data within their own `/users/{userId}`
+ *   path. They cannot read, write, or even know about the data of other users.
+ * - No User Enumeration: The top-level `/users` collection is not listable,
+ *   preventing malicious actors from scraping a list of all platform users.
+ * - Read-Only Public Content: Shared content (modules, assessments) is public
+ *   for reads but locked down for writes. This is a secure default, awaiting
+ *   the implementation of an admin/content-creator role system.
+ * - Path-Based Authorization: Rules heavily leverage the `{userId}` wildcard in
+ *   the path, creating a fast and low-cost security model that avoids slow
+ *   and expensive `get()` calls for ownership checks.
+ *
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------------------------------------------------------------------
+    // Helper Functions
+    // ---------------------------------------------------------------------
+
+    /**
+     * isSignedIn
+     * Checks if the user making the request is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * isOwner
+     * Validates that the currently authenticated user's UID matches the
+     * document's owner UID from the path.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * isExistingDoc
+     * A simple check to ensure a document exists before an update or delete.
+     */
+    function isExistingDoc() {
+      return resource != null;
+    }
+
+    /**
+     * isExistingOwner
+     * A convenience function that combines ownership and existence checks for
+     * state-changing operations like update and delete.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && isExistingDoc();
+    }
+
+    /**
+     * isNewUserDocumentValid
+     * Validates that a new User document has its `id` field set to the
+     * creating user's UID, ensuring relational integrity.
+     */
+    function isNewUserDocumentValid(userId) {
+      return request.resource.data.id == userId;
+    }
+
+    /**
+     * isUserDocumentImmutable
+     * Ensures critical, unchangeable fields of a User document are not
+     * modified after creation.
+     */
+    function isUserDocumentImmutable() {
+      return request.resource.data.id == resource.data.id;
+    }
+
+    /**
+     * isNewSubcollectionDocValid
+     * Validates that a new document in a user's subcollection has its `userId`
+     * field correctly set to the owner's UID from the path.
+     */
+    function isNewSubcollectionDocValid(userId) {
+      return request.resource.data.userId == userId;
+    }
+
+    /**
+     * isSubcollectionDocImmutable
+     * Ensures the `userId` field in a user's subcollection document cannot be
+     * changed after it has been created.
+     */
+    function isSubcollectionDocImmutable() {
+      return request.resource.data.userId == resource.data.userId;
+    }
+
+
+    // ---------------------------------------------------------------------
+    // User Data Collections
+    // ---------------------------------------------------------------------
+
+    /**
+     * @description A user can create, read, and update their own user document.
+     *              Listing all users is strictly forbidden to protect privacy.
+     * @path        /users/{userId}
+     * @allow       A signed-in user with UID 'user123' can (create) their own document at `/users/user123`.
+     * @deny        A user with UID 'user456' tries to (get) the document at `/users/user123`.
+     * @principle   Restricts access to a user's own data tree and prevents user enumeration.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && isNewUserDocumentValid(userId);
+      allow update: if isExistingOwner(userId) && isUserDocumentImmutable();
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description A user can fully manage their own profile document within their own user space.
+       * @path        /users/{userId}/profile/{profileId}
+       * @allow       User 'user123' can (create) a document at `/users/user123/profile/profile_abc`.
+       * @deny        User 'user456' tries to (update) a document at `/users/user123/profile/profile_abc`.
+       * @principle   Enforces strict document ownership within a user's data tree.
+       */
+      match /profile/{profileId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isNewSubcollectionDocValid(userId);
+        allow update: if isExistingOwner(userId) && isSubcollectionDocImmutable();
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description A user can fully manage their own module progress records.
+       * @path        /users/{userId}/module_progress/{userModuleProgressId}
+       * @allow       User 'user123' can (create) their progress at `/users/user123/module_progress/progress_abc`.
+       * @deny        User 'user456' tries to (list) progress at `/users/user123/module_progress`.
+       * @principle   Enforces strict document ownership within a user's data tree.
+       */
+      match /module_progress/{userModuleProgressId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isNewSubcollectionDocValid(userId);
+        allow update: if isExistingOwner(userId) && isSubcollectionDocImmutable();
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description A user can fully manage their own assessment results.
+       * @path        /users/{userId}/assessment_results/{userAssessmentResultId}
+       * @allow       User 'user123' can (create) their result at `/users/user123/assessment_results/result_abc`.
+       * @deny        User 'user456' tries to (get) a result at `/users/user123/assessment_results/result_abc`.
+       * @principle   Enforces strict document ownership within a user's data tree.
+       */
+      match /assessment_results/{userAssessmentResultId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isNewSubcollectionDocValid(userId);
+        allow update: if isExistingOwner(userId) && isSubcollectionDocImmutable();
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+
+    // ---------------------------------------------------------------------
+    // Public Content Collections
+    // ---------------------------------------------------------------------
+
+    /**
+     * @description Learning modules are public for anyone to read. Writes are disabled.
+     * @path        /learning_modules/{moduleId}
+     * @allow       Any user, signed-in or not, can (get) a document at `/learning_modules/module_abc`.
+     * @deny        Any user tries to (create) or (update) a learning module.
+     * @principle   Provides public read access to shared content while preventing unauthorized modifications.
+     */
+    match /learning_modules/{moduleId} {
+      allow get: if true;
+      allow list: if true;
+      // CRITICAL: Cannot implement owner-only writes. The 'LearningModule' entity is missing an 'ownerId' or 'authorId' field.
+      allow create, update, delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
+    }
+
+    /**
+     * @description Modules are public for anyone to read. Writes are disabled.
+     * @path        /modules/{moduleId}
+     * @allow       Any user, signed-in or not, can (list) the modules collection.
+     * @deny        Any user tries to (create) or (update) a module.
+     * @principle   Provides public read access to shared content while preventing unauthorized modifications.
+     */
+    match /modules/{moduleId} {
+      allow get: if true;
+      allow list: if true;
+      // CRITICAL: Cannot implement owner-only writes. The 'Module' entity is missing an 'ownerId' or 'authorId' field.
+      allow create, update, delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
+    }
+
+    /**
+     * @description Assessments are public for anyone to read. Writes are disabled.
+     * @path        /assessments/{assessmentId}
+     * @allow       Any user, signed-in or not, can (get) an assessment document.
+     * @deny        Any user tries to (delete) an assessment.
+     * @principle   Provides public read access to shared content while preventing unauthorized modifications.
+     */
+    match /assessments/{assessmentId} {
+      allow get: if true;
+      allow list: if true;
+      // CRITICAL: Cannot implement owner-only writes. The 'Assessment' entity is missing an 'ownerId' or 'authorId' field.
+      allow create, update, delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
+    }
+  }
+}

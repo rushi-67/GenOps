@@ -1,0 +1,395 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the QuestEd platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "username": {
+          "type": "string",
+          "description": "User's username for the platform."
+        },
+        "registrationDate": {
+          "type": "string",
+          "description": "Date and time the user registered.",
+          "format": "date-time"
+        },
+        "lastLogin": {
+          "type": "string",
+          "description": "Date and time of the user's last login.",
+          "format": "date-time"
+        },
+        "profileId": {
+          "type": "string",
+          "description": "Reference to UserProfile. (Relationship: User 1:1 UserProfile)"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "username",
+        "registrationDate"
+      ]
+    },
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents the profile information for a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserProfile entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:1 UserProfile)"
+        },
+        "avatar": {
+          "type": "string",
+          "description": "URL of the user's avatar image.",
+          "format": "uri"
+        },
+        "bio": {
+          "type": "string",
+          "description": "User's biography or description."
+        },
+        "interests": {
+          "type": "array",
+          "description": "List of user's interests.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "userId"
+      ]
+    },
+    "LearningModule": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "LearningModule",
+      "type": "object",
+      "description": "Represents a learning module within the QuestEd platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the LearningModule entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the learning module."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the learning module's content."
+        },
+        "contentUrl": {
+          "type": "string",
+          "description": "URL of the learning module's content.",
+          "format": "uri"
+        },
+        "moduleId": {
+          "type": "string",
+          "description": "Reference to Module. (Relationship: LearningModule 1:N Module)"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "description",
+        "contentUrl"
+      ]
+    },
+    "Module": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Module",
+      "type": "object",
+      "description": "Represents module within the QuestEd platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Module entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the  module."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the module's content."
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "description"
+      ]
+    },
+    "UserModuleProgress": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserModuleProgress",
+      "type": "object",
+      "description": "Tracks a user's progress within a specific learning module.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserModuleProgress entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N UserModuleProgress)"
+        },
+        "moduleId": {
+          "type": "string",
+          "description": "Reference to LearningModule. (Relationship: LearningModule 1:N UserModuleProgress)"
+        },
+        "lastAccessed": {
+          "type": "string",
+          "description": "Date and time the module was last accessed by the user.",
+          "format": "date-time"
+        },
+        "completionPercentage": {
+          "type": "number",
+          "description": "Percentage of the module completed by the user."
+        },
+        "moduleStatus": {
+          "type": "string",
+          "description": "The status of the module for the user (e.g., 'In Progress', 'Completed', 'Not Started')."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "moduleId",
+        "lastAccessed",
+        "completionPercentage"
+      ]
+    },
+    "Assessment": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Assessment",
+      "type": "object",
+      "description": "Represents an assessment (e.g., a boss battle) within a learning module.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Assessment entity."
+        },
+        "moduleId": {
+          "type": "string",
+          "description": "Reference to LearningModule. (Relationship: LearningModule 1:N Assessment)"
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the assessment."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the assessment."
+        },
+        "assessmentType": {
+          "type": "string",
+          "description": "Type of assessment (e.g., 'Quiz', 'Boss Battle')."
+        }
+      },
+      "required": [
+        "id",
+        "moduleId",
+        "title",
+        "description",
+        "assessmentType"
+      ]
+    },
+    "UserAssessmentResult": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserAssessmentResult",
+      "type": "object",
+      "description": "Stores the results of a user's attempt at an assessment.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserAssessmentResult entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N UserAssessmentResult)"
+        },
+        "assessmentId": {
+          "type": "string",
+          "description": "Reference to Assessment. (Relationship: Assessment 1:N UserAssessmentResult)"
+        },
+        "score": {
+          "type": "number",
+          "description": "User's score on the assessment."
+        },
+        "completionTime": {
+          "type": "string",
+          "description": "Time taken to complete the assessment.",
+          "format": "date-time"
+        },
+        "hesitationPatterns": {
+          "type": "string",
+          "description": "JSON string representing hesitation patterns during the assessment.  This will be consumed by the AI engine."
+        },
+        "errorPatterns": {
+          "type": "string",
+          "description": "JSON string representing error patterns during the assessment. This will be consumed by the AI engine."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "assessmentId",
+        "score",
+        "completionTime"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Collection to store user data.  Path-based ownership for security.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/profile/{profileId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Subcollection to store user profile data. Path-based ownership. ",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "profileId",
+              "description": "The unique identifier for the user profile."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/learning_modules/{moduleId}",
+        "definition": {
+          "entityName": "LearningModule",
+          "schema": {
+            "$ref": "#/backend/entities/LearningModule"
+          },
+          "description": "Collection to store learning modules.",
+          "params": [
+            {
+              "name": "moduleId",
+              "description": "The unique identifier for the learning module."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/modules/{moduleId}",
+        "definition": {
+          "entityName": "Module",
+          "schema": {
+            "$ref": "#/backend/entities/Module"
+          },
+          "description": "Collection to store modules.",
+          "params": [
+            {
+              "name": "moduleId",
+              "description": "The unique identifier for the module."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/module_progress/{userModuleProgressId}",
+        "definition": {
+          "entityName": "UserModuleProgress",
+          "schema": {
+            "$ref": "#/backend/entities/UserModuleProgress"
+          },
+          "description": "Subcollection to store user module progress data. Path-based ownership.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "userModuleProgressId",
+              "description": "The unique identifier for the user module progress."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/assessments/{assessmentId}",
+        "definition": {
+          "entityName": "Assessment",
+          "schema": {
+            "$ref": "#/backend/entities/Assessment"
+          },
+          "description": "Collection to store assessments.",
+          "params": [
+            {
+              "name": "assessmentId",
+              "description": "The unique identifier for the assessment."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/assessment_results/{userAssessmentResultId}",
+        "definition": {
+          "entityName": "UserAssessmentResult",
+          "schema": {
+            "$ref": "#/backend/entities/UserAssessmentResult"
+          },
+          "description": "Subcollection to store user assessment results. Path-based ownership.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "userAssessmentResultId",
+              "description": "The unique identifier for the user assessment result."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to support QuestEd's adaptive gamified learning ecosystem, focusing on personalized learning paths and real-time knowledge tracking. The design emphasizes authorization independence, clear access patterns, and data clarity to ensure secure and scalable operations. User-owned data is stored in hierarchical paths under `/users/{userId}`, while collaborative data utilizes membership maps where applicable. \n\n**Authorization Independence:** User-specific data like profiles and module progress are stored under the `/users/{userId}` path, ensuring clear ownership. No `get()` calls are required for authorization since access control is based on the user ID within the path. For collaborative data (if it existed), the membership map pattern `members: {uid1: \"role\", uid2: \"role\"}` would be used and denormalized to avoid `get()` calls in security rules.\n\n**QAPs (Rules are not Filters):** The structure supports secure `list` operations. Data segregation ensures that collections contain documents with homogeneous security requirements. For example, user-specific data is isolated under their respective `/users/{userId}` paths, preventing unauthorized listing of other users' information. Global roles are implemented using the 'existence over content' pattern with dedicated collections like `/roles_admin/{uid}`. This approach enables efficient and secure `list` operations because rules can directly check for the existence of a role document without filtering based on content.\n\n**Specific Design Choices:**\n*   `/users/{userId}`: Top-level collection for user-related data, enabling path-based ownership.\n*   `/users/{userId}/profile/{profileId}`: Stores user profile information, leveraging hierarchical paths for clear ownership and easy data retrieval.\n*   `/users/{userId}/module_progress/{moduleId}`: Tracks user progress within each module, ensuring that progress data is associated with the correct user and module.\n*   `/learning_modules/{moduleId}`: Contains the general modules that all users have access to. No user specific data is stored here.\n*   `/modules/{moduleId}`: Top level collection to store modules.\n*   `/assessments/{assessmentId}`: Stores assessment data. Assessments belong to modules.\n*   `/users/{userId}/assessment_results/{assessmentResultId}`: Stores the results of user assessments."
+  }
+}
