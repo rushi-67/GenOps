@@ -34,7 +34,7 @@ export default function Home() {
       <header className="container mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
         <Logo />
         <Button asChild variant="ghost">
-          <Link href="/dashboard">Login</Link>
+          <Link href="/login">Login</Link>
         </Button>
       </header>
       <main className="flex-grow">

@@ -1,3 +1,4 @@
+
 "use client"
 
 import {
@@ -18,26 +19,47 @@ import {
 } from "@/components/ui/dropdown-menu"
 import placeholderImages from '@/lib/placeholder-images.json';
 import Link from "next/link";
+import { useAuth, useUser } from "@/firebase";
+import { signOut } from "firebase/auth";
+import { useRouter } from "next/navigation";
 
 const userAvatar = placeholderImages.placeholderImages.find(p => p.id === 'user-avatar');
 
 export function UserNav() {
+  const auth = useAuth();
+  const { user } = useUser();
+  const router = useRouter();
+
+  const handleSignOut = () => {
+    signOut(auth);
+    router.push('/');
+  };
+
+  const getInitials = (email?: string | null) => {
+    if (!email) return 'U';
+    return email.substring(0, 2).toUpperCase();
+  }
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-10 w-10 rounded-full">
           <Avatar className="h-10 w-10">
-            {userAvatar && <AvatarImage src={userAvatar.imageUrl} alt="User Avatar" data-ai-hint={userAvatar.imageHint}/>}
-            <AvatarFallback>USER</AvatarFallback>
+            {user?.photoURL ? (
+              <AvatarImage src={user.photoURL} alt="User Avatar" />
+            ) : userAvatar ? (
+               <AvatarImage src={userAvatar.imageUrl} alt="User Avatar" data-ai-hint={userAvatar.imageHint}/>
+            ) : null}
+            <AvatarFallback>{getInitials(user?.email)}</AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">Player One</p>
+            <p className="text-sm font-medium leading-none">{user?.displayName || 'Adventurer'}</p>
             <p className="text-xs leading-none text-muted-foreground">
-              player.one@careeboost.com
+              {user?.email || 'anon@careeboost.com'}
             </p>
           </div>
         </DropdownMenuLabel>
@@ -57,8 +79,8 @@ export function UserNav() {
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-            <Link href="/">Logout</Link>
+        <DropdownMenuItem onClick={handleSignOut}>
+            Logout
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

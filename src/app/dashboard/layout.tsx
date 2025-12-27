@@ -1,3 +1,5 @@
+
+'use client';
 import Link from 'next/link';
 import {
   Sidebar,
@@ -16,8 +18,28 @@ import Logo from '@/components/logo';
 import { UserNav } from '@/components/user-nav';
 import Mascot from '@/components/mascot';
 import { Button } from '@/components/ui/button';
+import { useUser } from '@/firebase';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push('/login');
+    }
+  }, [user, isUserLoading, router]);
+
+  if (isUserLoading || !user) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <p>Loading...</p>
+      </div>
+    );
+  }
+
   return (
     <SidebarProvider>
       <div className="min-h-screen">
