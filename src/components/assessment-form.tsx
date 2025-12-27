@@ -108,7 +108,7 @@ export default function AssessmentForm() {
       fieldToValidate = "learningGoal";
     } else if (step === 1) {
       fieldToValidate = "subjectInterests";
-    } else if (step > 1 && step < totalSteps) {
+    } else if (step > 1 && step <= totalSteps) {
       fieldToValidate = `q${step - 1}` as keyof FormData;
     }
     
