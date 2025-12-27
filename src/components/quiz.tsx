@@ -53,8 +53,7 @@ export default function Quiz({ questions, studentId, moduleId }: { questions: Qu
 
 
   const currentQuestion = questions[currentQuestionIndex];
-  const isCorrect = selectedAnswer === currentQuestion.answer;
-
+  
   const startTimer = useCallback(() => {
     setStartTime(Date.now());
     if (currentQuestion) {
@@ -198,6 +197,14 @@ export default function Quiz({ questions, studentId, moduleId }: { questions: Qu
         </div>
     );
 }
+
+if (!currentQuestion) {
+    // This can happen briefly when the quiz finishes.
+    // Return null or a loading state to prevent crashing.
+    return null;
+}
+
+const isCorrect = selectedAnswer === currentQuestion.answer;
 
   return (
     <div className="space-y-6">
