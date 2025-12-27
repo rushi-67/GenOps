@@ -55,8 +55,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton asChild>
-                  <Link href="#"><Book /> Subjects</Link>
+                <SidebarMenuButton asChild isActive={pathname === '/dashboard/subjects'}>
+                  <Link href="/dashboard/subjects"><Book /> Subjects</Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
@@ -70,8 +70,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton asChild>
-                  <Link href="#"><Lightbulb /> Recommendations</Link>
+                <SidebarMenuButton asChild isActive={pathname === '/dashboard/recommendations'}>
+                  <Link href="/dashboard/recommendations"><Lightbulb /> Recommendations</Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
