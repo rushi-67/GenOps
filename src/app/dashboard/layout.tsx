@@ -122,15 +122,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </SidebarContent>
         </Sidebar>
         <SidebarInset>
-          <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b bg-background/80 px-6 backdrop-blur-sm">
+          <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-4 border-b bg-background/80 px-6 backdrop-blur-sm">
             <SidebarTrigger />
             <div className="flex flex-1 items-center gap-4 justify-end">
-              <div ref={searchContainerRef} className="relative w-full max-w-md flex-1 md:w-auto md:flex-none">
+              <div ref={searchContainerRef} className="relative w-full max-w-md">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input 
                   type="search" 
                   placeholder="Search courses, topics..." 
-                  className="w-full pl-8 md:w-64 lg:w-96"
+                  className="w-full pl-8"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onFocus={() => setIsSearchFocused(true)}
