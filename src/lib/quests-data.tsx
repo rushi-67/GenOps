@@ -1,3 +1,4 @@
+
 import { Calculator, Microscope, Landmark, PenTool, Code, Palette } from "lucide-react";
 
 export const allQuests = [
@@ -37,6 +38,20 @@ export const allQuests = [
               answer: "3y = 12",
               hesitationTime: 12,
             },
+            {
+                id: 'q4',
+                text: "What is the value of 'y' in the equation '3y = 12'?",
+                options: ["3", "4", "9", "12"],
+                answer: "4",
+                hesitationTime: 15,
+            },
+            {
+                id: 'q5',
+                text: "Simplify the expression: 5x - 2x + 3",
+                options: ["3x + 3", "7x + 3", "3x", "10x"],
+                answer: "3x + 3",
+                hesitationTime: 20,
+            }
         ]
     },
     {
@@ -55,6 +70,27 @@ export const allQuests = [
                 options: ["2x", "x", "x^2", "2"],
                 answer: "2x",
                 hesitationTime: 10,
+            },
+            {
+                id: 'calc-q2',
+                text: "What does an integral generally represent?",
+                options: ["Rate of change", "The slope of a curve", "Area under a curve", "A single point"],
+                answer: "Area under a curve",
+                hesitationTime: 15,
+            },
+            {
+                id: 'calc-q3',
+                text: "The derivative of a constant (e.g., 5) is...",
+                options: ["1", "0", "Itself", "Infinity"],
+                answer: "0",
+                hesitationTime: 10,
+            },
+            {
+                id: 'calc-q4',
+                text: "What is the limit of (x^2 - 1)/(x - 1) as x approaches 1?",
+                options: ["0", "1", "2", "undefined"],
+                answer: "2",
+                hesitationTime: 25,
             }
         ]
     },
@@ -74,6 +110,27 @@ export const allQuests = [
                 text: "What is the powerhouse of the cell?",
                 options: ["Nucleus", "Ribosome", "Mitochondrion", "Cell Wall"],
                 answer: "Mitochondrion",
+                hesitationTime: 10,
+            },
+            {
+                id: 'bio-q2',
+                text: "Which organelle contains the cell's genetic material?",
+                options: ["Golgi apparatus", "Endoplasmic Reticulum", "Nucleus", "Lysosome"],
+                answer: "Nucleus",
+                hesitationTime: 12,
+            },
+            {
+                id: 'bio-q3',
+                text: "What is the main function of ribosomes?",
+                options: ["Energy production", "Waste breakdown", "Protein synthesis", "Lipid storage"],
+                answer: "Protein synthesis",
+                hesitationTime: 15,
+            },
+            {
+                id: 'bio-q4',
+                text: "Plants cells have a rigid outer layer called the...",
+                options: ["Cell membrane", "Cytoplasm", "Cell wall", "Vacuole"],
+                answer: "Cell wall",
                 hesitationTime: 10,
             }
         ]
@@ -95,6 +152,27 @@ export const allQuests = [
                 options: ["Julius Caesar", "Augustus", "Nero", "Constantine"],
                 answer: "Augustus",
                 hesitationTime: 10,
+            },
+            {
+                id: 'hist-q2',
+                text: "The Great Pyramid of Giza was built for which pharaoh?",
+                options: ["Tutankhamun", "Cleopatra", "Ramesses II", "Khufu"],
+                answer: "Khufu",
+                hesitationTime: 15,
+            },
+            {
+                id: 'hist-q3',
+                text: "Which ancient civilization is credited with the birth of democracy?",
+                options: ["Ancient Rome", "Ancient Egypt", "Ancient Greece", "Persian Empire"],
+                answer: "Ancient Greece",
+                hesitationTime: 12,
+            },
+            {
+                id: 'hist-q4',
+                text: "The code of Hammurabi is one of the oldest deciphered writings of significant length in the world. From which civilization did it originate?",
+                options: ["Sumerian", "Babylonian", "Assyrian", "Akkadian"],
+                answer: "Babylonian",
+                hesitationTime: 18,
             }
         ]
     },
@@ -111,10 +189,31 @@ export const allQuests = [
         questions: [
             {
                 id: 'lit-q1',
-                text: "How many lines does a sonnet have?",
+                text: "How many lines does a Shakespearean sonnet have?",
                 options: ["12", "14", "16", "10"],
                 answer: "14",
                 hesitationTime: 10,
+            },
+            {
+                id: 'lit-q2',
+                text: "What is the typical rhyme scheme of a Shakespearean sonnet?",
+                options: ["ABAB CDCD EFEF GG", "ABBA ABBA CDECDE", "AABB CCDD EEFF GG", "AAAA BBBB CCCC DD"],
+                answer: "ABAB CDCD EFEF GG",
+                hesitationTime: 20,
+            },
+            {
+                id: 'lit-q3',
+                text: "A line of iambic pentameter contains how many syllables?",
+                options: ["8", "10", "12", "14"],
+                answer: "10",
+                hesitationTime: 15,
+            },
+            {
+                id: 'lit-q4',
+                text: "The final two lines of a Shakespearean sonnet are called a...",
+                options: ["Quatrain", "Octave", "Sestet", "Couplet"],
+                answer: "Couplet",
+                hesitationTime: 12,
             }
         ]
     },
@@ -135,6 +234,34 @@ export const allQuests = [
                 options: ["console.log('Hello, World!')", "echo 'Hello, World!'", "print('Hello, World!')", "System.out.println('Hello, World!')"],
                 answer: "print('Hello, World!')",
                 hesitationTime: 10,
+            },
+            {
+                id: 'cs-q2',
+                text: "Which of the following is used to create a single-line comment in Python?",
+                options: ["//", "/* */", "#", "<!-- -->"],
+                answer: "#",
+                hesitationTime: 10,
+            },
+            {
+                id: 'cs-q3',
+                text: "Which data type would you use to store a whole number like 10?",
+                options: ["float", "string", "boolean", "integer"],
+                answer: "integer",
+                hesitationTime: 12,
+            },
+            {
+                id: 'cs-q4',
+                text: "What keyword is used to define a function in Python?",
+                options: ["func", "function", "def", "define"],
+                answer: "def",
+                hesitationTime: 12,
+            },
+            {
+                id: 'cs-q5',
+                text: "How do you start a 'for' loop to iterate from 0 to 4?",
+                options: ["for i in range(5):", "for i in 0..4:", "for (i=0; i<5; i++):", "loop i from 0 to 4:"],
+                answer: "for i in range(5):",
+                hesitationTime: 20,
             }
         ]
     },
@@ -155,6 +282,27 @@ export const allQuests = [
                 options: ["Vincent van Gogh", "Claude Monet", "Pierre-Auguste Renoir", "Edgar Degas"],
                 answer: "Claude Monet",
                 hesitationTime: 10,
+            },
+            {
+                id: 'art-q2',
+                text: "Impressionism as a movement originated in which city?",
+                options: ["London", "Rome", "New York", "Paris"],
+                answer: "Paris",
+                hesitationTime: 15,
+            },
+            {
+                id: 'art-q3',
+                text: "What was a key characteristic of Impressionist painting?",
+                options: ["Hyper-realistic detail", "Emphasis on light and movement", "Dark and gloomy color palettes", "Strictly religious themes"],
+                answer: "Emphasis on light and movement",
+                hesitationTime: 18,
+            },
+            {
+                id: 'art-q4',
+                text: "Which of these artists is known for paintings of ballet dancers?",
+                options: ["Claude Monet", "Camille Pissarro", "Edgar Degas", "Alfred Sisley"],
+                answer: "Edgar Degas",
+                hesitationTime: 15,
             }
         ]
     },
